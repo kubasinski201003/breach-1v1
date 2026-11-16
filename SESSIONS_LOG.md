@@ -243,3 +243,27 @@
 
 ### 3. Następne kroki:
 - Czysta implementacja kompensacji `CurrentLeanOffset` w `TacticalCamera` / `SoldierController` oraz kalibracja `TacticalLeanRig` (`maxTorsoLeanYaw = 0°`, poprawiona protrakcja obojczyków i *canting* wokół rzeczywistej osi lufy).
+
+---
+
+## Sesja 9 (16.11.2026) - Implementacja Wychylania Q/E (`TacticalLeanRig`), Kamera Lean Shift i Eliminacja Przeskoków Postaci
+
+### 1. Zrealizowane zadania:
+- **Mechanika przechylania Lewo/Prawo i praca rąk (`TacticalLeanRig.cs`):**
+  - Zbudowano dedykowany moduł `TacticalLeanRig.cs` z obsługą przełączania **`Q`/`E` (Toggle)** oraz automatycznym prostowaniem po rozpoczęciu sprintu (`Left Shift`).
+  - Wdrożono wolniejszą, płynną krzywą przejścia (`centerLeanSmoothTime = 0.16f`, `sideSwitchSmoothTime = 0.22f`), przejściowe ściągnięcie karabinu ku klatce (*cross-chest tuck*, opuszczenie i zagarnięcie lufy), *canting* (`17°`), asymetryczną pracę obojczyków, dynamiczne pole vectory łokci oraz wyraźny ruch przechwytu lewej dłoni wzdłuż łoża przez analityczne `SolveTwoBoneIK()` (bez deformacji karabinu przypisanego w 100% do `Bip001 R Hand`).
+- **Integracja z kontrolerem i kamerą 80°:**
+  - Podpięto `TacticalLeanRig` do `SoldierController.cs` (z zachowaniem kolejności po `ApplyUpperLowerBodyHarmony()`).
+  - Dodano *Lean Camera Shift* w `TacticalCamera.cs` (`leanShiftDistance = 0.50f`, `leanShiftSmoothTime = 0.16f` wyłącznie w trybie Play Mode).
+- **Analiza wideo i naprawa przeskoków sylwetki (Opcja A):**
+  - Na podstawie nagrania z Unity oraz inspekcji krzywych FBX w `turn 90 left.fbx` i `turn 90 right.fbx` wykazano, że przeskoki przy kręceniu myszką powodował próg `turnTriggerAngle = 22°`, skokowe doganianie `540–1650°/s` oraz ustawienia pętli/roota klipów `turn 90` (`loopTime = true`, `loopPose = true`, `lockRootRotation = false`, `keepOriginalOrientation = false`).
+  - Przebudowano `UpdateFootOrientation()` w `SoldierController.cs` na ciągłe podążanie stóp `Mathf.SmoothDampAngle` (`idleFootFollowSmoothTime = 0.085f`, `movingFootFollowSmoothTime = 0.045f`, limit `maxAnatomicalTwist = 32°`) z wyłączeniem przejść do `Turn_In_Place` (`IsTurning = false`).
+  - Wygładzono w `TacticalLeanRig.cs` znak przejścia `_smoothedSweepSign`, rampę `rigBlend` (`SmoothStep`) oraz sferyczną interpolację kierunku ramienia dla łokcia w `SolveTwoBoneIK()`.
+
+### 2. Bieżący Stan Projektu:
+- Kompilacja `Assembly-CSharp` i `Assembly-CSharp-Editor` w `C:\Users\kubas\My project` zweryfikowana kompilatorem Roslyn (`0` błędów, `0` ostrzeżeń).
+- W `c:\Users\kubas\Downloads\1v1 arena` zaktualizowano dokumentację sesji w `SESSIONS_LOG.md`.
+
+### 3. Następne kroki:
+- Test w Unity Play Mode płynności obrotu 360° oraz animacji `Q`/`E`.
+- Kalibracja offsetu celowania przy *Lean Camera Shift* oraz wyrównania osi lufy względem kursora.
