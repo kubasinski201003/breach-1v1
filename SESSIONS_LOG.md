@@ -202,3 +202,21 @@
 - Skrypty `Assembly-CSharp` oraz `Assembly-CSharp-Editor` zweryfikowane kompilatorem Roslyn (`0` błędów).
 - W Unity Editor wygenerowano kompletny `Soldier_Animator.controller` z 17 klipami w 2D Blend Tree oraz maski `Soldier_UpperTorso.mask` i `Soldier_UpperArms.mask` (usunięto starą `Soldier_UpperBody.mask`).
 - Projekt `C:\Users\kubas\My project` gotowy do testów ruchowych w trybie Play oraz rozbudowy o system strzelania (`demo_combat_shoot`) i mechanikę wychylania (`Lean L/R`).
+
+---
+
+## Sesja 8 (16.11.2026) - Diagnoza Mechaniki Wychylania (`TacticalLeanRig` / `TacticalCamera`) i Przywrócenie Bazy
+
+### 1. Zidentyfikowane przyczyny błędu (Root Cause Analysis):
+- **Odchylanie lufy w bok podczas `Lean Q/E` (`+11.5°` w prawo / `-9.4°` w lewo przy zablokowanych stopach):**
+  - **Sprzężenie kamera–raycast:** W `TacticalCamera.cs` (`leanShiftDistance = 0.50f`) kamera przesuwa się w bok przy `Q`/`E`, a `SoldierController.HandleAiming()` rzuca promień ze współrzędnych ekranowych myszy. Przy nieruchomym kursorze przesunięcie kamery o `0.50 m` zmienia trafienie na płaszczyźnie celowania i skręca `_aimYaw` o `~11°` (poniżej progu `turnTriggerAngle = 22°`, więc stopy stoją w miejscu, a tułów i lufa skręcają się w bok).
+  - **Parametry i osie w `TacticalLeanRig.cs`:** `maxTorsoLeanYaw = 6f` dokłada asymetryczny skręt barków, `headRollDeg` nie uwzględniał `pelvisLeanRoll = 3.5f`, `weaponLateralShift = 0.065f` nadmiernie odpychał broń, *canting* obracał broń wokół poziomego `aimForward` zamiast osi lufy 3D, a znaki protrakcji obojczyków w `ApplyClavicleArticulation()` cofały bark wspierający zamiast wysuwać go do przodu.
+  - **Weryfikacja siatki `Soldier_demo.FBX`:** Potwierdzono, że `178` wierzchołków karabinu ma wagę `1.0` na `Bip001 R Hand` (`0` współdzielonych z `Bip001 L Hand`).
+  - **Zewnętrzny błąd `ComputeWeaponLocalBarrelDirection()`:** Wyznaczanie zwrotu osi lufy na bazie `Bip001 L Hand` w bind-pose (T-pose) odwracało wektor o `180°` w stronę kolby, powodując skoki `stanceBiasYaw` o `±65°`.
+
+### 2. Bieżący Stan Projektu:
+- Na polecenie użytkownika wycofano wszystkie modyfikacje kodu z bieżącej sesji, przywracając dokładny stan wyjściowy skryptów w `C:\Users\kubas\My project\Assets\Scripts\` (`TacticalCamera.cs` – `175` linii, `TacticalLeanRig.cs` – `586` linii, `SoldierController.cs` – `671` linii).
+- Kompilacja `Assembly-CSharp` oraz `Assembly-CSharp-Editor` zweryfikowana kompilatorem Roslyn (`0` błędów).
+
+### 3. Następne kroki:
+- Czysta implementacja kompensacji `CurrentLeanOffset` w `TacticalCamera` / `SoldierController` oraz kalibracja `TacticalLeanRig` (`maxTorsoLeanYaw = 0°`, poprawiona protrakcja obojczyków i *canting* wokół rzeczywistej osi lufy).
