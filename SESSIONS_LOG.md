@@ -205,6 +205,29 @@
 
 ---
 
+## Sesja 8 (16.11.2026) - Turn-In-Place (Opcja 1B: Aim Offset + Foot-Lock) i Eliminacja Efektu Słupa
+
+### 1. Zidentyfikowane przyczyny błędu:
+- **Efekt „statuy / słupa na obrotowej podstawce”:** W `SoldierController.cs` parametr `instantAim = true` obracał cały `transform.rotation` w jednej klatce, podczas gdy w `Combat_Locomotion` dla `Speed = 0` istniała wyłącznie statyczna poza `idle aiming.fbx`. Stopy ślizgały się po posadzce za każdym ruchem myszy.
+- **Brak aktualizacji `AnimatorController` przy przeładowaniu w Play Mode:** Wykryto w `Logs/Editor.log`, że pierwsze przeładowanie skryptów zastało Unity w trybie Play (`isPlayingOrWillChangePlaymode`), przez co `SetupPlatform.ExecuteSetup()` nie przebudowało `Soldier_Animator.controller`, a `turn 90 left/right.fbx` pozostały początkowo jako `Generic`.
+
+### 2. Zrealizowane Prace w Projekcie Unity (`C:\Users\kubas\My project`):
+- **Integracja klipów obrotu Mixamo (`SetupPlatform.cs`):**
+  - Wyodrębniono `turn 90 left.fbx` i `turn 90 right.fbx` z `C:\Users\kubas\Downloads\Pro Rifle Pack.zip` do `Assets/Animations/Mixamo/`.
+  - Skonfigurowano je jako `Humanoid` z wyciętym obrotem roota (`lockRootRotation = false`, `keepOriginalOrientation = false`, `lockRootPositionXZ = false`, `heightFromFeet = true`), dzięki czemu `SoldierController` steruje kątem stóp bez podwójnej rotacji i przeskoku na końcu pętli.
+  - Rozbudowano `Soldier_Animator.controller` o parametry `IsTurning` (`Bool`), `TurnRate` (`Float`), `TurnAnimSpeed` (`Float`) oraz stan **`Turn_In_Place`** (1D Blend Tree: `-1` `turn 90 left` $\leftrightarrow$ `0` `idle aiming` $\leftrightarrow$ `+1` `turn 90 right`) z przejściami `0.05s` / `0.10s` i ostrzeżeniem przy próbie aktualizacji w trakcie Play Mode.
+- **Rozdzielenie osi celowania i nóg w wariancie 1B (`SoldierController.cs`):**
+  - Oddzielono `_aimYaw` (natychmiastowy kierunek lufy z 0 ms lagu, wystawiony przez `AimYaw`, `AimRotation`, `AimDirection`) od `_footYaw` (`transform.rotation`).
+  - Wprowadzono blokadę stóp w bezruchu z histerezą (`turnTriggerAngle = 22f`, `turnStopAngle = 1.5f`), limitem skrętu talii (`maxAnatomicalTwist = 36f`), szybkim krokiem (`baseTurnSpeed = 540f`, `flickTurnSpeed = 1650f` powyżej `flickSpeedAngleThreshold = 45f`) oraz minimalnym czasem podtrzymania animacji kroku (`minTurnAnimDuration = 0.22f`), by noga zdążyła się unieść i oprzeć.
+  - Zaktualizowano `ApplyUpperLowerBodyHarmony()` w `LateUpdate()` o kompensację skrętu `_currentAimOffsetYaw` na `Spine`/`Chest` (oraz prowadzenie głowy przy dużym flicku) i dodano strażnika `CacheAnimatorCapabilities()` eliminującego błędy brakujących parametrów.
+
+### 3. Bieżący Stan Projektu:
+- Skrypty `Assembly-CSharp` i `Assembly-CSharp-Editor` zweryfikowane kompilatorem Roslyn (`0` błędów).
+- W `C:\Users\kubas\My project` pliki `turn 90 left.fbx` i `turn 90 right.fbx` są zaimportowane jako `Humanoid`, a `Soldier_Animator.controller` został przebudowany ze stanem `Turn_In_Place`.
+- Następne kroki: weryfikacja wizualna w Play Mode (tuning progów w Inspektorze w razie potrzeby), podpięcie strzelania (`demo_combat_shoot`) oraz mechanika wychylania (`Lean L/R`).
+
+---
+
 ## Sesja 8 (16.11.2026) - Diagnoza Mechaniki Wychylania (`TacticalLeanRig` / `TacticalCamera`) i Przywrócenie Bazy
 
 ### 1. Zidentyfikowane przyczyny błędu (Root Cause Analysis):
