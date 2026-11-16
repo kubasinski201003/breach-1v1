@@ -56,10 +56,19 @@
 
 ---
 
-## 4. Architektura Kamery: Dynamic Look-Ahead Offset
-* **Kamera nie wisi sztywno na środku gracza.**
-* Środek kadru przesuwa się płynnie o 25–35% w kierunku, w którym skierowana jest lufa gracza.
-* Dzięki temu gracz widzi 15 metrów korytarza przed sobą, zamiast marnować połowę ekranu na ścianę za plecami.
+## 4. Architektura Kamery: 80° Tilted Tactical CQB & Dynamic Look-Ahead Offset
+* **Kąt kamery (80° Pitch Down — Tactical Sweet Spot):**
+  * Zoptymalizowano kąt widoku do $80^\circ$ (kompromis pomiędzy perspektywą $70^\circ$, a płaskim $90^\circ$).
+  * **Korzyści dla czytelności postaci:** Rzut skupia się na hełmie balistycznym FAST, ładownicach na piersi oraz lufie karabinu z laserem, eliminując zniekształcenia pionowych szwów nóg i bioder.
+  * **Wertykalność i widoczność elementów otoczenia:**
+    * **Okna:** Zachowana widoczna rama okienna, refleks szyby oraz solidny parapet stanowiący twardą osłonę (cover).
+    * **Drzwi:** Zachowane pionowe skrzydło drzwiowe, klamka oraz szczelina uchylenia (peek angle) do wrzucania ładunków C4.
+* **Zasada Zero Occlusion (Dynamic Wall-Slicing / Cutaway):**
+  * Wszystkie ściany znajdujące się bliżej dolnej krawędzi ekranu („ściany południowe”) są **automatycznie ucinane do wysokości cokołu (~30 cm)** lub renderowane w półprzezroczystym obrysie blueprint.
+  * Gracz nigdy nie ginie od wroga zasłoniętego przez geometrię muru.
+* **Dynamic Look-Ahead Offset:**
+  * Kamera nie wisi sztywno na środku gracza – środek kadru przesuwa się płynnie o 25–35% w kierunku, w którym skierowana jest lufa gracza.
+  * Gracz widzi 15 metrów korytarza przed sobą, zamiast marnować połowę ekranu na ścianę za plecami.
 * **Soft-Clamping:** W małych pomieszczeniach kamera miękko blokuje się na obrysie pokoju, by nie pokazywać pustki poza mapą.
 * **Lean Camera Shift:** Przy wychyleniu (`LEAN`) kamera dodatkowo zyskuje lekki offset za róg framugi.
 

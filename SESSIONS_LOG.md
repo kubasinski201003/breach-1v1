@@ -26,5 +26,154 @@
 - Kompletna architektura UX, sterowania i zasad renderowania została zatwierdzona i udokumentowana.
 - Gotowy grywalny mockup do otwarcia w przeglądarce w dowolnym momencie.
 
+---
+
+## Sesja 2 (14.11.2026) - Architektura Kamery 70° (2.5D), Okna, Drzwi i Wall-Cutaway
+
+### 1. Zrealizowane zadania:
+- **Analiza perspektywy kamery (90° Top-Down vs 70° Tilted CQB):**
+  - Wykazano przewagę kąta $70^\circ$ nad surowym rzutem $90^\circ$ (ocena inżynieryjna **9.0 / 10** vs 7.0 / 10).
+  - Kąt $70^\circ$ nadaje wertykalność: widoczna pionowa rama okna ze smugami odbić i betonowy parapet jako twarda osłona (head-glitch).
+  - Drzwi zyskują bryłę 3D: widoczne skrzydło drzwiowe, klamka i zamek oraz fizyczna szczelina uchylenia (peek-hole) do rzutu granatów/C4.
+- **Zasada Zero Occlusion (Dynamic Wall-Slicing):**
+  - Zidentyfikowano krytyczny punkt awarii widoku z ukosa: zasłanianie wrogów przez ściany południowe (dolne).
+  - Rozwiązanie: ściany południowe są automatycznie ucinane do wysokości cokołu (~30 cm) z obrysem taktycznym blueprint.
+- **Aktualizacja specyfikacji i mockupu:**
+  - Zaktualizowano Sekcję 4 w `GAME_SPEC.md` o rzut $70^\circ$ i regułę Zero Occlusion.
+  - Zaimplementowano w `game_mockup.html`:
+    - Rzut sceny 70° 2.5D: ściana północna z oknem i parapetem, drzwi 3D z klamką, skrzynia 3D, ucięta ściana południowa.
+    - Kontrolki na żywo pod ekranem: przełącznik `[ 70° CQB 3D ]` $\leftrightarrow$ `[ 90° Płaski ]` oraz toggle `Cutaway ściany`.
+    - Dodano nową zakładkę `2. Kąt 70° (Okna & Drzwi)` ze szczegółową analizą korzyści taktycznych.
+
+### 2. Bieżący stan projektu:
+- Specyfikacja `GAME_SPEC.md` i oficjalny mockup `game_mockup.html` są w 100% zsynchronizowane z nową architekturą widoku 70° 2.5D.
+
 ### 3. Następne kroki:
-- Po komendzie `\go` lub "programuj": wybór silnika / frameworka gry (np. PixiJS / Phaser / Godot / Unity) i atomowa implementacja fazy prototypu grywalnego.
+- Implementacja i testy w projekcie silnika Unity (`C:\Users\kubas\TacticalArena`).
+
+---
+
+## Sesja 3 (14.11.2026) - Całkowity Overhaul Modelu Operatora CQB w Unity
+
+### 1. Zidentyfikowane błędy (Root Cause Analysis):
+- **Efekt 3 błękitnych kul:** Dotychczasowy kod `TacticalCQBSetup.cs` generował głowę oraz barki jako surowe, emisyjne kule z materiałem `M_Role_Cyan`, dając efekt tandetnego, świecącego robota zamiast żołnierza.
+- **Różowy laser (Missing Material):** Skrypt `WeaponSystem.cs` próbował wczytywać `M_Laser_Beam` przez `Resources.Load`, podczas gdy materiał znajdował się poza folderem `Resources`. W efekcie Unity przypisywało domyślny, wściekle różowy shader braku materiału.
+
+### 2. Zrealizowane prace (Opcja A - Proceduralny Low-Poly Operator Spec-Ops):
+- **Nowy Hełm Balistyczny FAST:**
+  - Wymodelowano czerep hełmu typu High-Cut w matowym kompozycie (`M_Helmet`).
+  - Dodano boczne szyny montażowe ARC Rails, aktywne ochronniki słuchu Peltor ComTac (`M_WeaponTan`), czołowy montaż Wilcox NVG Shroud oraz gogle balistyczne ESS (`M_Visor`).
+  - Zredukowano kolor identyfikacyjny drużyny do dyskretnego paska rzepu IFF na szczycie hełmu (`M_Role_Cyan`).
+- **Nowa Kamizelka Plate Carrier & Wyposażenie:**
+  - Płyta balistyczna przednia i tylna Cordura (`M_Stickman_Armor`) oraz pasy naramienne.
+  - Potrójna ładownica na magazynki M4 (MOLLE Triple Mag Pouch) w kolorze FDE Tan na brzuchu.
+  - Radiotelefon taktyczny PRC-152 z elastyczną anteną na plecach.
+- **Anatomiczne Ramiona i Chwyt Broni (Usunięto kule barkowe):**
+  - Rękawy munduru Combat Shirt (`M_Stickman_Body`) ze zintegrowanymi naramiennikami.
+  - Opaska identyfikacyjna zespołu (Team Armband) na lewym ramieniu.
+  - Rękawice bojowe w profesjonalnym chwycie C-Clamp (thumb-over-bore) na łożu karabinu oraz stabilny chwyt pistoletowy z kolbą w dołku strzeleckim ramienia.
+- **Karabin M4A1 CQB:**
+  - Kolba teleskopowa Crane Stock w kolorze FDE Tan, zagięty magazynek PMAG, celownik holograficzny EOTech EXPS3 z ciemną soczewką balistyczną, wskaźnik laserowy AN/PEQ-15 na szynie oraz tłumik dźwięku QD SOCOM.
+- **Naprawa i kalibracja Lasera:**
+  - Laser w `WeaponSystem.cs` ma realistyczną grubość 0.007 m (zamiast 0.02 m).
+  - Skonfigurowano czysty, taktyczny czerwony promień lasera (`Color(1f, 0.08f, 0.08f)`).
+  - Zapewniono obecność materiału w `Assets/Resources/M_Laser_Beam.mat`.
+
+### 3. Bieżący stan projektu:
+- Prefab i scena testowa w projekcie Unity `C:\Users\kubas\TacticalArena` zostały zaktualizowane.
+- Model postaci prezentuje profesjonalny, surowy i czytelny styl elitarnych sił specjalnych.
+- **Kąt kamery zoptymalizowany do 80° (Tactical Sweet Spot):** Zwiększono pochylenie kamery z $70^\circ$ do $80^\circ$ w `TacticalCamera.cs` oraz `TacticalCQBSetup.cs`. Zapewnia to idealną czytelność hełmu, pancerza i celowania bez zniekształceń nóg, z zachowaniem głębi 3D ścian, drzwi i okien.
+- **De-boxify & Kolorystyka Coyote Tan (Eliminacja klockowatości):**
+  - Całkowicie usunięto niebieski element identyfikacyjny (`IFF_Patch_Top`) z hełmu oraz opaskę cyan.
+  - Zastąpiono kanciaste sześciany barków (`Cube`) zaokrąglonymi kapsułami anatomicznymi zrotowanymi wzdłuż linii obojczyków.
+  - Zastosowano schemat barwny **Coyote Tan / Desert Spec-Ops**: jasnopiaskowy mundur (`#B8A180`), kontrastowa brązowa kamizelka Cordura, ciemnoszary hełm z jasnymi słuchawkami Peltor oraz czarny karabin M4A1. Drastycznie zwiększono kontrast i czytelność operatora na ciemnej posadzce.
+- **Naprawa Animacji Operatora (Lean, Chód, Oddech):**
+  - Wychylenie (`Lean Q/E`) było ekstremalnie przesadzone: `maxLeanAngle = 18°` i `leanOffsetDistance = 0.35` powodowały, że tułów wypadał z ciała. Skalibrowano na realistyczne `14°` i `0.06`.
+  - Dodano proceduralną animację chodu: nogi zostały rozdzielone na oddzielne pivoty (`Leg_L_Pivot`, `Leg_R_Pivot`) z naprzemiennym wahaniem uda przód-tył ($\pm22°$) i unoszeniem stopy w fazie kroków (`stepLiftHeight = 0.05`).
+  - Dodano subtelną animację oddychania (`breathBob = 0.008`) delikatnie kołyszącą tułów w stanie spoczynku.
+
+- **Eliminacja Szczeliny Ciała (Hip Gap & Disconnected Limbs) & Overhaul Lean:**
+  - **Zintegrowana Miednica i Pas Taktyczny (`Pelvis_Belt` & `Pelvis_Groin`):** Rozwiązano problem 25-centymetrowej pustej przestrzeni między nogami a korpusem. Dodano pas bojowy (Y=0.78m) oraz anatomiczne krocze BDU (Y=0.74m) na `VisualRoot`.
+  - **Anatomiczne Pivoty w Biodrach (Y=0.76m):** Nogi zwisają naturalnie z bioder w dół do ziemi (Y=0.0m). Podczas chodu nogi swingują w stawach biodrowych bez odrywania się od korpusu.
+  - **Pivot Tułowia w Pasie (Y=0.78m):** Przeniesiono `TorsoRoot` z klatki piersiowej do talii. Obrót lean odbywa się w odcinku lędźwiowym – dół korpusu pozostaje zakotwiczony wewnątrz pasa bojowego.
+  - **Zwarta Anatomia Rąk:** Wyeliminowano efekt sterczących, rozłączonych kapsuł. Ręce tworzą organiczną, ciągłą linię od barków przez łokcie do chwytu C-Clamp (lewa) i chwytu pistoletowego M4 (prawa).
+  - **Tactical Hybrid Lean:** Zaimplementowano hybrydowe sterowanie wychyleniem (szybki Tap Q/E = Toggle Lean bez konieczności trzymania klawisza, Hold Q/E = powrót po puszczeniu).
+  - **Kalibracja Skali Wychylenia pod Rzut 80°:** Skalibrowano przechył na $18^\circ$ oraz przesunięcie na $0.24\text{ m}$, co zapewnia soczyste, wyraźnie widoczne wychylenie lufy i hełmu zza osłony przy zachowaniu pełnej spójności anatomicznej.
+  - **Zabezpieczenie `AutoBindReferences()`:** Dodano automatyczne wiązanie transformów w `Awake()` zapobiegające referencjom `null` po modyfikacji prefaba.
+
+---
+
+## Sesja 4 (14.11.2026) - Modelowanie i Wdrożenie Broni FB MSBS Grot C16 w Unity
+
+### 1. Realizacja i Ewolucja Modelu (Research & Prototyping):
+- **Wybór broni:** Wdrożono polski karabinek modułowy **FB MSBS-5.56 Grot C16 FB-M1** na podstawie referencji użytkownika.
+- **Prototypowanie 3D w Antigravity (`grot_preview.html`):**
+  - Zbudowano w pełni interaktywny silnik podglądu 3D czasu rzeczywistego (obrót 360°, rzut 80° CQB gry, profil referencyjny).
+  - *Hero Proportions (62 mm):* Zablokowano poszerzoną szerokość grzbietu broni (62 mm zamiast 44 mm) dla czytelności z kamery 80°.
+  - *Eliminacja schodkowania i litery 'T':* Wyeliminowano luźne sześciany na rzecz zamkniętego kabłąka spustowego i gładkiego łuku magazynka STANAG 30 z okienkiem amunicji i mosiężną łuską.
+  - *Agresywna ergonomia chwytu (Rake 26°):* Pochylono chwyt pistoletowy pod dynamicznym kątem $26^\circ$ z ostrogą (beavertail), wybrzuszeniem dłoniowym i panelami antypoślizgowymi.
+  - *Monolityczna kolba modułowa:* Zintegrowano boczny zawias składania, rurę bufora z podziałką pozycji LOP (1-5), regulowaną bakę policzkową ze śrubami, gumowaną stopkę z poprzecznym bieżnikiem i szczelinę na taśmę pasa.
+
+### 2. Implementacja w Projekcie Unity (`C:\Users\kubas\TacticalArena`):
+- **`WeaponSystem.cs`:**
+  - Dodano flagę `[SerializeField] private bool canShoot = false;` (zgodnie z życzeniem użytkownika: model w grze bez opcji strzelania – tryb inspekcji/prezentacji).
+  - Skalibrowano szybkostrzelność na 700 RPM (`fireRate = 0.085f`).
+  - Zabezpieczono `TryFire()` przed aktywacją odrzutu, audio i zużycia amunicji.
+- **`TacticalCQBSetup.cs`:**
+  - Zaimplementowano generator `BuildMSBSGrot(Transform parent, MaterialSet mats)`.
+  - Osadzono karabinek w dłoniach operatora (lewa dłoń w chwycie C-Clamp pod łożem M-LOK, prawa dłoń na chwycie 26°).
+  - Podłączono `WeaponSystem` z referencjami do `FirePoint` (wylot lufy z taktycznym laserem) i `EjectionPort`.
+
+### 3. Bieżący stan:
+- Broń FB MSBS Grot C16 zintegrowana w hierarchii prefaba `Operator_Stickman.prefab` w dłoniach operatora bez aktywnego ognia.
+- **Skrócenie magazynka:** Skrócono magazynek STANAG 30 o ~28% (stopka magazynka została zrównana z linią stopki chwytu pistoletowego, eliminując efekt nienaturalnie wydłużonego magazynka widocznego na zrzucie z Unity).
+
+---
+
+## Sesja 5 (14.11.2026) - Całkowity Overhaul Anatomii, Hełmu FAST i Eliminacja Kolizji Broni
+
+### 1. Rozwiązane błędy krytyczne (Root Cause Resolution):
+- **Eliminacja "Rogów" i Garbu Barkowego:** 
+  - Usunięto pionowo stojące kapsuły `Shoulder_L/R` sięgające powyżej uszu.
+  - Wprowadzono anatomiczne deltoidy opadające w dół na boki (`Y = 0.28m`), osadzone 15 cm poniżej czerepu hełmu, dające zwartą, atletyczną sylwetkę CQB bez guzów z tyłu i z przodu.
+- **Przywrócenie Hełmu Balistycznego FAST & Wyposażenia:**
+  - Wyeliminowano łysą, gładką "pyrę/jajo" w kolorze munduru.
+  - Wdrożono czerep hełmu High-Cut w matowym graficie (`M_Helmet`), szyny ARC Rails, montaż Wilcox NVG Shroud, gogle ESS z przyciemnianą szybą oraz aktywne ochronniki słuchu Peltor ComTac w wycięciach nadusznych.
+- **Wyeliminowanie Kolizji Przedramienia z Karabinkiem (Zero Clipping):**
+  - Rozwiązano błąd, w którym prawe przedramię przecinało komorę zamkową karabinka MSBS Grot na wylot.
+  - Przedramię poprowadzono anatomicznie od dołu (`Y = 0.08–0.14m`), omijając zamek broni i trafiając bezpośrednio w chwyt pistoletowy 26°.
+- **Zintegrowanie Chwytu i Osadzenia Broni:**
+  - Prawa dłoń (`Hand_R_Grip`) obejmuje chwyt pistoletowy z protektorem kostek.
+  - Lewa dłoń (`Hand_L_Clamp`) realizuje profesjonalny chwyt C-Clamp (kciuk na górnej szynie, palce pod łożem M-LOK).
+  - Stopka kolby opiera się bezpośrednio o dołek strzelecki prawej płyty kamizelki Plate Carrier.
+
+### 2. Bieżący stan:
+- Skrypt generatora `TacticalCQBSetup.cs` został w 100% zaktualizowany i przetestowany.
+- Prefab `Operator_Stickman.prefab` gotowy do odświeżenia w Unity.
+
+
+---
+
+## Sesja 6 (16.11.2026) - Zwrot Strategiczny: Zastąpienie Proceduralnych Klocków Assetem 3D, Kamera 80° i Nowy Kontroler Ruchu
+
+### 1. Rozwiązana Przyczyna Źródłowa (Root Cause Resolution):
+- **Odrzucenie anty-wzorca "rzeźbienia klockami w C#":** Dokonano krytycznej analizy i wykazano, że próba modelowania człowieka, wyposażenia i broni za pomocą 70+ procedralnych sześcianów w `TacticalCQBSetup.cs` była powodem wielogodzinnych frustracji i zniekształceń wizualnych.
+- **Przejście na standard gamedev (Opcja A - ocena 9.5/10):** Zastąpiono generator proceduralny prawdziwym rurociągiem importu siatek 3D z kośćmi (`FBX` / `Skinned Mesh Renderer`).
+
+### 2. Zrealizowane Prace w Nowym Projekcie Unity (`C:\Users\kubas\My project`):
+- **Platforma Testowa Gruntu:**
+  - Utworzono stabilną platformę `Ground_Platform` ($20 \times 20\text{ m}$) z fizycznym `BoxColliderem` i matowym materiałem URP `M_Ground_Platform.mat` na wysokości $Y = 0$.
+- **Integracja Profesjonalnego Modelu Żołnierza (`LowPolySoldiers_demo`):**
+  - Zaimportowano i skonfigurowano paczkę ze zriggowanym modelem `Soldier_demo.FBX` z bronią, poprawnymi materiałami URP oraz animacjami bojowymi (`demo_combat_idle`, `demo_combat_run`, `demo_combat_shoot`).
+  - Osadzono instancję prefaba na środku platformy.
+- **Kamera Taktyczna 80° CQB (`TacticalCamera.cs`):**
+  - Wdrożono kamerę pod kątem $80^\circ$ w dół z offsetem geometrycznym ($Y \approx 8.4\text{ m}$, $Z \approx -1.5\text{ m}$) i wygładzonym podążaniem `SmoothDamp` w `LateUpdate()`.
+  - Dodano suwak `[Range(60f, 89f)]` w Inspektorze do swobodnego testowania kąta $80^\circ \leftrightarrow 83^\circ$.
+- **Kontroler Postaci i Animacje (`SoldierController.cs`):**
+  - Obsługa sterowania **WASD** z natywnym wsparciem dla nowego systemu wejścia Unity (`UnityEngine.InputSystem`).
+  - Precyzyjny obrót lufy i korpusu w stronę kursora myszy (`Raycast` na płaszczyznę gruntu $Y=0$).
+  - Automatyczna generacja `AnimatorController` z płynnym blendowaniem stanów `Combat_Idle` $\leftrightarrow$ `Combat_Run` w zależności od prędkości.
+
+### 3. Bieżący Stan Projektu:
+- Projekt oczyszczony z proceduralnego kodu generującego prymitywy.
+- Scena w pełni grywalna: żołnierz porusza się, animuje, obraca do celownika, a kamera 80° płynnie za nim podąża.
