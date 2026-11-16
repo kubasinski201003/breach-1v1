@@ -177,3 +177,28 @@
 ### 3. Bieżący Stan Projektu:
 - Projekt oczyszczony z proceduralnego kodu generującego prymitywy.
 - Scena w pełni grywalna: żołnierz porusza się, animuje, obraca do celownika, a kamera 80° płynnie za nim podąża.
+
+---
+
+## Sesja 7 (16.11.2026) - System Lokomocji 2D w Stylu R6S (Humanoid + Mixamo Pro Rifle Pack) i Harmonia Góry z Dołem Ciała
+
+### 1. Zidentyfikowane błędy i wnioski z researchu:
+- **Błąd ślizgania przy strafe'ie ("Ice-Skating"):** Dotychczasowy `SoldierController.cs` używał wyłącznie jednej animacji biegu do przodu (`demo_combat_run`), co powodowało nienaturalne bieganie do przodu podczas przesuwania postaci w bok (`A`/`D`) lub w tył (`S`).
+- **Ewaluacja proceduralnego skrętu bioder vs realny CQB / *Rainbow Six Siege*:** Zbyt duży skręt miednicy (`78°`) w połączeniu ze sprinterskim wykrokiem powodował efekt „szpagatu”. Badanie biomechaniki CQB (*slicing the pie*) i architektury *R6S* wykazało konieczność użycia wielokierunkowego **2D Blend Tree** z kontrolowanym otwarciem bioder ($30^\circ$–$45^\circ$) i ostrożniejszą pracą stóp.
+
+### 2. Zrealizowane Prace w Projekcie Unity (`C:\Users\kubas\My project`):
+- **Integracja `Pro Rifle Pack` (Mixamo) i Konwersja Humanoid (`SetupPlatform.cs`):**
+  - Wyodrębniono 18 klipów `.fbx` do `Assets/Animations/Mixamo/` (`idle aiming`, `idle`, 8 kierunków `walk`, 8 kierunków `run`).
+  - Przekonwertowano `Soldier_demo.FBX`, `demo_combat_*` oraz wszystkie 18 klipów Mixamo na `Humanoid` z `heightFromFeet = true`, pętlami `loopTime`/`loopPose` i wyeliminowanym dryfem Root Motion XZ (`applyRootMotion = false`).
+- **3-Warstwowy `Soldier_Animator.controller` + Dwie Maski Góry Ciała:**
+  - **Base Layer (`Combat_Locomotion`):** 17-klipowy **2D Freeform Directional Blend Tree** (`MoveX`, `MoveZ`) obsługujący `Idle Aiming`, 8 kierunków ostrożnego chodu bojowego (pierścień `1.0`) oraz 8 kierunków biegu bojowego (pierścień `2.0`).
+  - **Warstwa `UpperBodyTorso` (`Soldier_UpperTorso.mask`):** Maska na `Body` + `Head` z dynamiczną wagą (`0.30–0.42`), zachowująca `58%–70%` naturalnego rytmu barków, oddychania i przenoszenia ciężaru z mocapu Mixamo.
+  - **Warstwa `UpperBodyArms` (`Soldier_UpperArms.mask`):** Maska na dłonie i ramiona z `demo_combat_idle` (`waga 0.95–1.0`), chroniąca zskinowany karabin w `Soldier_mesh` przed zniekształceniem przy retargetingu.
+- **Kontroler Taktyczny i Sprzężenie Góry z Dołem (`SoldierController.cs`):**
+  - Domyślny chód taktyczny CQB (`walkSpeed = 3.0f`) z przejściem na bieg bojowy pod `Left Shift` (`runSpeed = 4.7f`) i różnicowaniem tempa dla strafe'u (`0.88x`) oraz cofania (`0.78x`).
+  - Biomechanika w `LateUpdate()`: delikatny asyst otwarcia bioder (`maxPelvisStrafeAssist = 14°`) z pełną kompensacją skrętu na `Spine` (`45%`) i `Chest` (`55%`), kierunkowe pochylenie przód/tył (`forwardWalkPitch = 4.5°`, `forwardRunPitch = 7.5°`, `backwardPitchCounter = 3.0°`), boczny przechył (*banking* `±3.5°`) oraz stabilizacja głowy (`headBone`).
+
+### 3. Bieżący Stan Projektu:
+- Skrypty `Assembly-CSharp` oraz `Assembly-CSharp-Editor` zweryfikowane kompilatorem Roslyn (`0` błędów).
+- W Unity Editor wygenerowano kompletny `Soldier_Animator.controller` z 17 klipami w 2D Blend Tree oraz maski `Soldier_UpperTorso.mask` i `Soldier_UpperArms.mask` (usunięto starą `Soldier_UpperBody.mask`).
+- Projekt `C:\Users\kubas\My project` gotowy do testów ruchowych w trybie Play oraz rozbudowy o system strzelania (`demo_combat_shoot`) i mechanikę wychylania (`Lean L/R`).
