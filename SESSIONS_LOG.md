@@ -267,3 +267,33 @@
 ### 3. Następne kroki:
 - Test w Unity Play Mode płynności obrotu 360° oraz animacji `Q`/`E`.
 - Kalibracja offsetu celowania przy *Lean Camera Shift* oraz wyrównania osi lufy względem kursora.
+
+---
+
+## Sesja 10 (01.12.2026) - Architektura Kamer CCTV, Dronów, Systemu Dźwięku i Greyboxingu
+
+### 1. Zrealizowane zadania & Ustalenia Game Designu:
+- **Strategia Greyboxingu (Szare modele bez grafik):**
+  - Zatwierdzono podejście: praca wyłącznie na szarych bryłach geometrycznych z wyraźnym zaznaczeniem orientacji operatora (kierunek lufy, trójkąt wzroku, laser) do czasu dopięcia pełnej mechaniki poruszania i balistyki.
+- **Kamery Obrońców vs Drony Atakujących:**
+  - **Kamery CCTV:** Wybrano domyślne stałe kamery przemysłowe (2–3 kluczowe punkty na mapie) zamiast rzucanych gadżetów.
+  - **Rozwiązanie problemu braku osi Z i zestrzelenia kamery:**
+    - Hitbox kamery rzutowany jest na ścianę – gracz niszczy kamerę zwykłym strzałem w ten segment muru.
+    - **Mechanika Blind Spot (Martwy punkt):** Gracz stojący bezpośrednio pod lub obok ściany z kamerą znajduje się poza jej stożkiem widzenia (mechanika stealth/skradania). Zniszczenie z bliska możliwe przez oddanie strzału w ścianę pod nią.
+  - **Dedykowany podgląd taktyczny (Tactical Tablet Overlay):**
+    - Podgląd drona/kamery zajmuje 70–80% ekranu (nie zasłania 100%), dzięki czemu gracz kątem oka widzi otoczenie wokół własnego operatora.
+    - Dotknięcie joysticka ruchu lub ognia natychmiastowo zamyka tablet i przywraca pełną gotowość bojową.
+- **Architektura Systemu Dźwięku:**
+  - Fizyczna propagacja z tłumieniem przeszkód (drzwi -30%, ściany betonowe -70%).
+  - Wizualizacja fal akustycznych (kroki i sprint wroga generują rozchodzące się pierścienie na podłodze/ścianach w widoku Tactical Blueprint, umożliwiając wall-bang i czytanie gry bez słuchawek).
+- **Zasoby i Modele:**
+  - Zarejestrowano dostępną listę modeli AI użytkownika (Gemini 3.8 Flash, seria Gemini 4, Claude Sonnet/Opus 5.5, GPT-OSS). Rekomendacja do wdrożeń algorytmicznych: Gemini 3.8 Flash.
+
+### 2. Bieżący Stan Projektu:
+- Ustalenia koncepcyjne i architektoniczne dla kamer, dronów, dźwięku i prototypowania greybox w pełni sformalizowane i zatwierdzone.
+- Gotowość do rozpoczęcia Fazy 2 (Plan wdrożenia file-by-file) w kolejnej sesji.
+
+### 3. Następne kroki:
+- Przygotowanie atomowego planu wdrożenia systemu kamer CCTV i fal dźwiękowych (Canvas/Unity w zależności od wybranego środowiska).
+- Oczekiwanie na komendę `\go` przed rozpoczęciem implementacji.
+

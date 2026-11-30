@@ -3,6 +3,7 @@
 ## 1. Sterowanie i Komendy
 - **Tryb domyślny:** Wyłącznie analiza, zadawanie pytań, architektura i planowanie.
 - **Zakaz pisania kodu:** Bezwzględny zakaz generowania i edytowania kodu projektu dopóki użytkownik nie wyda jawnej komendy `\go` lub "programuj".
+- **Rekomendacja Modelu przed `\go`:** Przed każdym planem wdrożenia (Faza 2) i przed oczekiwaniem na `\go`, agent ma obowiązek wskazać optymalny model do realizacji zadania (np. Gemini Flash vs Pro) wraz ze zwięzłym uzasadnieniem kosztowo-wydajnościowym, minimalizując zużycie limitu tokenów.
 - **Wizualizacja UI (`\v`):** Natychmiastowe generowanie strukturalnego wireframe'u UI w czystym ASCII / Unicode box-drawing. Zakaz generowania zbędnych grafik.
 - **Zamknięcie sesji (`\q`):**
   1. Aktualizacja `SESSIONS_LOG.md` (zwięzłe podsumowanie ukończonych zadań i bieżącego stanu projektu).
