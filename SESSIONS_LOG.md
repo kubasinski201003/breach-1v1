@@ -349,6 +349,13 @@
 - Operator w Unity (`My project`) posiada ruch, celowanie, wychylanie (`TacticalLeanRig`) oraz strzelanie z lufy AK-74 (`WeaponFireController`).
 - Kolejny krok: testy trafień/kolizji, odrzutu (recoil) oraz celów/przeciwników na arenie.
 
+---
+
+## Zamknięcie Sesji (04.12.2026) - Synchronizacja Logów & Stanu Projektu
+- Zunifikowano wpisy z sesji z dnia 04.12.2026 w `SESSIONS_LOG.md` (architektura CCTV/dronów/dźwięku, prototyp ściany Tan + Outline, manekin treningowy oraz system ognia AK-74 z VFX w Unity).
+- Zatwierdzono stan repozytorium lokalnego commitem zamykającym sesję.
+
+
 
 ---
 
@@ -360,3 +367,30 @@
 
 ### 2. Bieżący stan projektu:
 - Zdiagnozowano ustawienia jakości renderowania URP w Unity; bez zmian w plikach kodu tego repozytorium.
+
+---
+
+## Sesja (04.12.2026) - Optymalizacja Zużycia Tokenów i Limitu Modeli
+
+### 1. Zrealizowane zadania:
+- **Analiza mechaniki zużycia tokenów w Antigravity:**
+  - Zweryfikowano katalog skilli i potwierdzono brak skilli redukujących zużycie (każdy dodatkowy skill zwiększa narzut systemowego promptu).
+  - Sformułowano protokół oszczędzania limitu: używanie `/compact` przy dłuższych wątkach, częste zamykanie sesji (`\q`) i startowanie nowych czatów pod osobne zadania, dobór lżejszych modeli (Flash / Low) do fazy analizy i planowania oraz wyłączanie nieużywanych wtyczek.
+
+### 2. Bieżący stan projektu:
+- Kod i specyfikacja gry bez zmian; zaktualizowano dziennik sesji.
+
+---
+
+## Sesja (04.12.2026) - Dobór modeli Gemini 4 w Antigravity (Hydrogen / Neon / Carbon)
+
+### 1. Zrealizowane zadania:
+- **Analiza zmian w ofercie modeli Antigravity:** Zweryfikowano aktualną linię modeli **Gemini 4** po zniknięciu `Gemini 3.8 Flash`.
+- **Wytyczne doboru modeli pod workflow projektu:**
+  - **Gemini 4 Hydrogen (`Low` / `Medium`):** bezpośredni następca klasy Flash — najprostsze zadania, szybki research repo/dokumentacji, drobne edycje i pisanie testów.
+  - **Gemini 4 Neon (`Medium` / `High`):** domyślny model do codziennego kodowania, refaktoringu, debugowania i planowania zmian.
+  - **Gemini 4 Carbon:** głęboka architektura, wielomodułowe migracje, audyty bezpieczeństwa i trudne błędy.
+  - Wskazano tryb **Orchestrator Mode** do automatycznego łączenia modeli (planner: Neon/Carbon + executor: Hydrogen).
+
+### 2. Bieżący stan projektu:
+- Bez zmian w kodzie źródłowym projektu; zaktualizowano wiedzę operacyjną dotyczącą doboru modeli AI w Antigravity.
