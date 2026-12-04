@@ -493,3 +493,21 @@
 
 ### 2. Bieżący stan projektu:
 - Protokół operacyjny w `GEMINI.md` oraz dziennik `SESSIONS_LOG.md` są zsynchronizowane i gotowe do kolejnych sesji wdrożeniowych.
+
+
+---
+
+## Sesja (04.12.2026) - Przebudowa Ściany CQB na Modułową Ścianę Magazynową do Sufitu (Opcja A)
+
+### 1. Zrealizowane zadania:
+- **Analiza wizualna w rzucie 80° Top-Down:**
+  - Zidentyfikowano przyczyny płaskiego wyglądu prototypowej ściany `TanWall_Demo` (brak obrysu wewnętrznych krawędzi w `Inverted Hull`, identyczny materiał góry i fasady zamazujący przekrój sufitowy, brak cokołu przypodłogowego i podziału modułowego).
+- **Nowy shader powierzchni URP (`C:\Users\kubas\My project\Assets\Shaders\WarehouseWallSurface.shader`):**
+  - Wdrożono komiksowy obrys wszystkich krawędzi wewnętrznych (*Box Edge Crease* w metrach świata), podział płyt prefabrykowanych z fugami i otworami szalunkowymi (*form-tie holes*), ziarno betonu FBM, gradient zabrudzenia przy posadzce (*Ground Dirt / AO*), ukośny szraf architektoniczny przekroju sufitowego, pasy BHP oraz cel-shading z obsługą cieni URP (`ShadowCaster` z obsługą świateł kierunkowych i punktowych).
+- **Modułowy generator ściany magazynowej (`C:\Users\kubas\My project\Assets\Scripts\TanWallDemo.cs`) i poprawka `TanOutline.shader`:**
+  - Przebudowano `TanWallDemo` w komponent budujący pełną ścianę do sufitu (`4.2 m` × `2.25 m` cutaway × `0.44 m`) z ciemnym przekrojem górnym (*Ceiling Cutaway Cap*), betonowym cokołem (`Plinth_Base`), 2 stalowymi filarami narożnymi, 2 pilastrami pośrednimi, poziomą odbojnicą wózków widłowych (`Warehouse_BumperRail`) oraz żółto-czarnymi narożnikami BHP do czytelnego *peekowania* (`Lean Q/E`).
+  - Zastosowano pojedynczy gładki `BoxCollider` na korzeniu (brak haczenia przy ruchu i pełna obsługa raycastów AK-74), clamp `Y >= 0.002` w `TanOutline.shader` przeciw migotaniu na posadzce oraz zwalnianie dynamicznych materiałów w `OnDestroy()`.
+
+### 2. Bieżący stan projektu:
+- Skrypty `Assembly-CSharp` i `Assembly-CSharp-Editor` w `C:\Users\kubas\My project` kompilują się z `0` błędami i `0` ostrzeżeniami w zmodyfikowanych modułach.
+- Kolejny potencjalny krok: dodanie reaktywnych śladów po kulach (*Bullet Decals* + odpryski tynku) lub budowa modułowego układu pomieszczeń magazynu / manekina treningowego w Unity.
