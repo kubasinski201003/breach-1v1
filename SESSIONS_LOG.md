@@ -316,3 +316,18 @@
 
 ### 2. Bieżący stan projektu:
 - Ścieżka projektu Unity (`C:\Users\kubas\My project`) zidentyfikowana; prototyp ściany gotowy do weryfikacji w trybie Play.
+
+---
+
+## Sesja (04.12.2026) - Manekin treningowy w mockupie & kontekst projektu Unity
+
+### 1. Zrealizowane zadania:
+- **Manekin treningowy w `game_mockup.html`:**
+  - Dodano prostego manekina (`#dummyGroup`) na pozycji `(640, 230)` z paskiem HP (`#dummyHpBar`) i etykietą `MANEKIN`.
+  - Zaimplementowano detekcję trafień ray-circle (`checkDummyHit()`, `hitDummy(20)`) zintegrowaną ze `startShooting()`, błysk trafienia oraz automatyczny respawn po zniszczeniu (`1.2s`).
+- **Kontekst projektu Unity:**
+  - Zlokalizowano i przeanalizowano projekt `C:\Users\kubas\My project` (w tym `WeaponFireController.cs`).
+
+### 2. Bieżący stan projektu:
+- `game_mockup.html` posiada działający cel treningowy do testowania strzelania.
+- Kolejny krok: wdrożenie analogicznego manekina (celu z `Collider` + skryptem HP/reakcji na trafienie) w projekcie Unity (`C:\Users\kubas\My project`).
