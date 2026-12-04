@@ -433,6 +433,23 @@
 
 ---
 
+## Sesja (30.11.2026 – 01.12.2026, zamknięcie 04.12.2026) - Mobilny Touch HUD i Wirtualne Joysticki w Unity
+
+### 1. Zrealizowane zadania:
+- **System wejścia dotykowego w Unity (`C:\Users\kubas\My project`):**
+  - Utworzono `Assets/Scripts/VirtualJoystick.cs` (tryb `MovementFloating` 360° oraz `DualZoneAimAndFire` ze strefą celowania, zewnętrznym pierścieniem ognia ciągłego i algorytmem *Velocity Gating* blokującym strzał przy gwałtownym *flicku*).
+  - Utworzono singleton `Assets/Scripts/MobileInputManager.cs` spinający oba joysticki i stan wychylenia mobilnego (`Lean L / R`).
+  - Zintegrowano obsługę dotyku w `SoldierController.cs` (`HandleAiming`, `ReadInput`) oraz `TacticalLeanRig.cs` z zachowaniem pełnego sterowania PC (klawiatura + mysz) w edytorze.
+- **Generator Canvasu UI i diagnostyka buildu Android:**
+  - Utworzono narzędzia edytorowe `Assets/Editor/MobileHUDSetup.cs` (`TacticalCQB/Setup Mobile Touch HUD`), `AutoHUDTrigger.cs` oraz `ForceBuildAndDeploy.cs` (`CleanBuildCache`).
+  - Naprawiono konflikt nowego pakietu Input System poprzez wymianę `StandaloneInputModule` na `InputSystemUIInputModule`.
+
+### 2. Bieżący stan projektu:
+- Projekt Unity (`C:\Users\kubas\My project`) posiada zintegrowany `MobileHUDCanvas` i hybrydowe sterowanie dotyk/PC (dalsze szybkie prototypowanie prowadzone w Unity Editorze wraz z `WeaponFireController` i stylizacją Tan + Outline).
+- Repozytorium lokalne `1v1 arena` czyste i zsynchronizowane z dziennikiem sesji.
+
+---
+
 ## Sesja (16.11.2026 / zamknięcie 04.12.2026) - Zwiększenie Cantingu Broni i Ochrona Nadgarstka w Wychyleniu (`TacticalLeanRig`)
 
 ### 1. Zrealizowane zadania:
