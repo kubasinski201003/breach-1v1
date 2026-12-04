@@ -348,3 +348,15 @@
 ### 2. Bieżący stan projektu:
 - Operator w Unity (`My project`) posiada ruch, celowanie, wychylanie (`TacticalLeanRig`) oraz strzelanie z lufy AK-74 (`WeaponFireController`).
 - Kolejny krok: testy trafień/kolizji, odrzutu (recoil) oraz celów/przeciwników na arenie.
+
+
+---
+
+## Sesja (04.12.2026) - Diagnostyka jakości renderowania i cieni w Unity (URP)
+
+### 1. Zrealizowane zadania:
+- **Analiza problemu pikselizacji:** Zidentyfikowano przyczynę rozpikselowanych cieni oraz poszarpanych krawędzi broni i operatora w projekcie Unity jako efekt niskich ustawień profilu `Mobile_RPAsset` w URP (zbyt duży `Max Distance` względem `Shadow Resolution`, brak/niskie `MSAA`, `Soft Shadows` i `Cascade Count`).
+- **Instrukcja konfiguracji w Unity Editorze:** Przeprowadzono użytkownika przez odszukanie `Assets/Settings/Mobile_RPAsset.asset` i wskazano dokładne parametry do zmiany (`MSAA 4x`, `Render Scale 1`, `Shadow Resolution 2048`, `Max Distance 40`, `Cascade Count 2/4`, `Soft Shadows`).
+
+### 2. Bieżący stan projektu:
+- Zdiagnozowano ustawienia jakości renderowania URP w Unity; bez zmian w plikach kodu tego repozytorium.
