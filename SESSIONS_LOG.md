@@ -297,3 +297,22 @@
 - Przygotowanie atomowego planu wdrożenia systemu kamer CCTV i fal dźwiękowych (Canvas/Unity w zależności od wybranego środowiska).
 - Oczekiwanie na komendę `\go` przed rozpoczęciem implementacji.
 
+
+## 2026-12-04 — Ulepszenie VFX strzału (Taktyczny Tracer)
+- Przygotowano wizualizacje koncepcyjne ulepszonego strzału i wybrano wariant taktyczny (czytelny tracer + minimalny dym).
+- Zaktualizowano `C:\Users\kubas\My project\Assets\Scripts\WeaponFireController.cs`:
+  - Ulepszono smugę pocisku (`LineRenderer`): biało-złoty gradient, krzywa szerokości (`widthCurve`), płynne wygaszanie w czasie (`tracerWidth = 0.06f`, `tracerDuration = 0.075f`).
+  - Dodano proceduralną miękką teksturę kołową (`CreateSoftCircleTexture`) dla cząsteczek, eliminując kwadratowe piksele.
+  - Dodano subtelny błysk wylotowy (`MuzzleFlashVFX`), minimalny dymek (`MuzzleSmokeVFX`) oraz iskry trafienia (`ImpactSparksVFX`).
+
+## Sesja (04.12.2026) - Stylizacja 3D (Tan + Outline) & Prototyp Ściany w Unity
+
+### 1. Zrealizowane zadania:
+- **Analiza stylu (3D vs 2D):** Potwierdzono pozostanie przy 3D (kamera 80°) z przeniesieniem stylu komiksowego (*cel-shading* + gruby czarny kontur, wyraźne efekty zniszczeń).
+- **Mockup (`game_mockup.html`):** Zaktualizowano obrysy operatora na gruby czarny kontur oraz dodano testową ścianę `#tanStyleWall`.
+- **Projekt Unity (`C:\Users\kubas\My project`):**
+  - Utworzono shader `Assets/Shaders/TanOutline.shader` (*Inverted Hull* `Cull Front`).
+  - Utworzono skrypt `Assets/Scripts/TanWallDemo.cs` spawnujący w trybie Play ścianę *tan* (`#9A6B3F`) z czarnym konturem przed żołnierzem (`SoldierController`).
+
+### 2. Bieżący stan projektu:
+- Ścieżka projektu Unity (`C:\Users\kubas\My project`) zidentyfikowana; prototyp ściany gotowy do weryfikacji w trybie Play.

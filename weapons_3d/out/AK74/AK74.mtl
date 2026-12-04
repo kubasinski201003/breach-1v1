@@ -1,0 +1,49 @@
+# Material Library for AK74
+
+newmtl AK_ReceiverMetal
+Kd 0.2200 0.2300 0.2500
+Ka 0.0500 0.0500 0.0500
+Ks 0.3500 0.3600 0.3800
+Ns 64.0
+d 1.0
+illum 2
+
+newmtl AK_SteelBright
+Kd 0.4200 0.4400 0.4700
+Ka 0.0500 0.0500 0.0500
+Ks 0.5500 0.5600 0.6000
+Ns 96.0
+d 1.0
+illum 2
+
+newmtl AK_PolymerDark
+Kd 0.1500 0.1550 0.1680
+Ka 0.0500 0.0500 0.0500
+Ks 0.1200 0.1200 0.1300
+Ns 24.0
+d 1.0
+illum 2
+
+newmtl AK_PolymerPlum
+Kd 0.1750 0.1680 0.1720
+Ka 0.0500 0.0500 0.0500
+Ks 0.1400 0.1300 0.1300
+Ns 26.0
+d 1.0
+illum 2
+
+newmtl AK_DarkSlot
+Kd 0.0600 0.0600 0.0700
+Ka 0.0500 0.0500 0.0500
+Ks 0.0500 0.0500 0.0500
+Ns 12.0
+d 1.0
+illum 2
+
+newmtl AK_BrassLatch
+Kd 0.3600 0.2900 0.2100
+Ka 0.0500 0.0500 0.0500
+Ks 0.4000 0.3500 0.2500
+Ns 48.0
+d 1.0
+illum 2

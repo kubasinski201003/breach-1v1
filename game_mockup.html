@@ -175,6 +175,12 @@
             <text x="470" y="288" fill="#ef4444" font-size="10" font-weight="bold" text-anchor="middle">⚠️ ŚCIANA PEŁNA: ZASŁANIA WROGA I PODŁOGĘ!</text>
           </g>
 
+          <!-- Ściana w nowym stylu (Tan + gruby czarny kontur) -->
+          <g id="tanStyleWall">
+            <rect x="475" y="215" width="110" height="22" rx="2" fill="#9a6b3f" stroke="#000000" stroke-width="3.5" />
+            <rect x="479" y="219" width="102" height="7" rx="1" fill="#b88454" />
+          </g>
+
           <!-- Prawy Pokój (Cel [A]): Ściany 3D i Skrzynia -->
           <rect x="610" y="38" width="310" height="12" fill="#0f172a" />
           <rect x="610" y="50" width="310" height="28" fill="#111a2d" stroke="#334155" stroke-width="1.5" />
@@ -235,6 +241,18 @@
           <text x="-25" y="-16" fill="#ef4444" font-size="11" font-weight="bold">WRÓG</text>
         </g>
 
+        <!-- Shooting Dummy (Manekin) -->
+        <g id="dummyGroup" transform="translate(640, 230)">
+          <!-- HP Bar -->
+          <rect x="-22" y="-34" width="44" height="5" rx="2" fill="#0f172a" stroke="#334155" stroke-width="1" />
+          <rect id="dummyHpBar" x="-21" y="-33" width="42" height="3" rx="1" fill="#f59e0b" />
+          <text id="dummyLabel" x="0" y="-39" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="bold">MANEKIN</text>
+          <!-- Simple Target Dummy Silhouette -->
+          <ellipse id="dummyBody" cx="0" cy="0" rx="16" ry="12" fill="#334155" stroke="#f59e0b" stroke-width="2" />
+          <circle id="dummyHead" cx="0" cy="0" r="8" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5" />
+          <circle cx="0" cy="0" r="3" fill="#ef4444" />
+        </g>
+
         <!-- ================= OPERATOR (Z PASKIEM HP I WYCHYLENIEM) ================= -->
         <g id="playerGroup" transform="translate(420, 230)">
           
@@ -254,12 +272,12 @@
             <!-- Torso, head, arms, weapon (Leaning pivot) -->
             <g id="torsoRig" transform="translate(0, 0)">
               <!-- Tactical Plate Carrier -->
-              <ellipse cx="0" cy="0" rx="16" ry="13" fill="#1e3a8a" stroke="#3b82f6" stroke-width="2" />
+              <ellipse cx="0" cy="0" rx="16" ry="13" fill="#1e3a8a" stroke="#000000" stroke-width="3" />
               <!-- Helmet & Visor -->
-              <circle cx="0" cy="0" r="9.5" fill="#0f172a" stroke="#60a5fa" stroke-width="1" />
+              <circle cx="0" cy="0" r="9.5" fill="#0f172a" stroke="#000000" stroke-width="2.5" />
               <line x1="4" y1="-4" x2="4" y2="4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
               <!-- M4A1 Rifle with Tactical Laser -->
-              <rect x="8" y="-2.5" width="28" height="5" fill="#09090b" rx="1" />
+              <rect x="8" y="-2.5" width="28" height="5" fill="#09090b" stroke="#000000" stroke-width="1.5" rx="1" />
               <line id="laserBeam" x1="36" y1="0" x2="360" y2="0" stroke="#ef4444" stroke-width="1.5" class="laser-glow" />
               <circle id="laserDot" cx="360" cy="0" r="3" fill="#ef4444" class="laser-glow" />
             </g>
@@ -294,10 +312,10 @@
         </div>
       </div>
 
-      <!-- LEWY DOLNY JOYSTICK: RUCH 360° (STRAFE & SPRINT) -->
-      <div class="absolute bottom-4 left-6 w-28 h-28 rounded-full border-2 border-slate-600/50 bg-slate-950/40 backdrop-blur-md flex items-center justify-center">
-        <div class="text-[9px] font-bold text-slate-400 absolute top-1 uppercase">Ruch / Strafe</div>
-        <div class="w-12 h-12 rounded-full bg-slate-800 border-2 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.4)] flex items-center justify-center">
+      <!-- LEWY DOLNY JOYSTICK: RUCH 360° (INTERAKTYWNY STRAFE & SPRINT) -->
+      <div id="hudMovePad" class="absolute bottom-4 left-6 w-28 h-28 rounded-full border-2 border-slate-600/50 bg-slate-950/40 backdrop-blur-md flex items-center justify-center cursor-pointer touch-none select-none z-20">
+        <div id="hudMoveLabel" class="text-[9px] font-bold text-slate-400 absolute top-1 uppercase pointer-events-none">Ruch / Strafe</div>
+        <div id="hudMoveKnob" class="absolute w-12 h-12 rounded-full bg-slate-800 border-2 border-cyan-400 shadow-[0_0_12px_rgba(34,211,238,0.4)] flex items-center justify-center pointer-events-none transform -translate-x-1/2 -translate-y-1/2" style="left: 56px; top: 56px;">
           <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
         </div>
       </div>
@@ -665,6 +683,58 @@
       else bar.setAttribute('fill', '#ef4444');
     }
 
+    // Manekin (Shooting Dummy)
+    const DUMMY_X = 640;
+    const DUMMY_Y = 230;
+    const DUMMY_RADIUS = 18;
+    const DUMMY_MAX_HP = 100;
+    let dummyHp = DUMMY_MAX_HP;
+    let dummyRespawning = false;
+
+    function hitDummy(damage) {
+      if (dummyRespawning) return;
+      dummyHp = Math.max(0, dummyHp - damage);
+
+      const hpBar = document.getElementById('dummyHpBar');
+      const body = document.getElementById('dummyBody');
+      const head = document.getElementById('dummyHead');
+      const label = document.getElementById('dummyLabel');
+
+      if (hpBar) hpBar.setAttribute('width', (42 * (dummyHp / DUMMY_MAX_HP)).toFixed(1));
+      if (body) body.setAttribute('fill', '#ef4444');
+      if (head) head.setAttribute('fill', '#fca5a5');
+
+      setTimeout(() => {
+        if (body) body.setAttribute('fill', '#334155');
+        if (head) head.setAttribute('fill', '#1e293b');
+      }, 80);
+
+      if (dummyHp <= 0) {
+        dummyRespawning = true;
+        if (label) label.textContent = 'ZNISZCZONY!';
+        setTimeout(() => {
+          dummyHp = DUMMY_MAX_HP;
+          dummyRespawning = false;
+          if (hpBar) hpBar.setAttribute('width', '42');
+          if (label) label.textContent = 'MANEKIN';
+        }, 1200);
+      }
+    }
+
+    function checkDummyHit() {
+      const rad = lastAngle * (Math.PI / 180);
+      const dx = Math.cos(rad);
+      const dy = Math.sin(rad);
+      const vx = DUMMY_X - playerX;
+      const vy = DUMMY_Y - playerY;
+      const proj = vx * dx + vy * dy;
+      if (proj < 0 || proj > 360) return;
+      const perpDist = Math.abs(vx * dy - vy * dx);
+      if (perpDist <= DUMMY_RADIUS) {
+        hitDummy(20);
+      }
+    }
+
     // Amunicja i ogień
     let ammo = 30;
     let isFiring = false;
@@ -679,6 +749,7 @@
         if (ammo > 0) {
           ammo--;
           document.getElementById('ammoCount').innerText = ammo;
+          checkDummyHit();
           if (laser) laser.style.stroke = '#fbbf24';
           if (dot) dot.style.fill = '#fbbf24';
           setTimeout(() => {
@@ -707,10 +778,13 @@
     const hudPill = document.getElementById('hudExpPill');
     const HUD_FIRE_THRESHOLD = 42;
 
-    let isTouching = false;
+    let isTouchingAim = false;
+    let lastAngle = 0;
+    let lastAngleTime = 0;
+    let angularVelocity = 0; // stopnie na milisekundę
 
     if (hudPad) {
-      const handlePad = (clientX, clientY) => {
+      const handleAimPad = (clientX, clientY) => {
         const rect = hudPad.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
         const cy = rect.top + rect.height / 2;
@@ -729,18 +803,35 @@
         hudKnob.style.left = (64 + dx) + 'px';
         hudKnob.style.top = (64 + dy) + 'px';
 
-        // Obrót celownika operatora 360°
+        // Kąt celownika operatora 360°
         const angleDeg = Math.atan2(dy, dx) * 180 / Math.PI;
+        const now = performance.now();
+        if (lastAngleTime > 0) {
+          const dt = Math.max(1, now - lastAngleTime);
+          let dAngle = Math.abs(angleDeg - lastAngle);
+          if (dAngle > 180) dAngle = 360 - dAngle;
+          angularVelocity = dAngle / dt; // deg/ms
+        }
+        lastAngle = angleDeg;
+        lastAngleTime = now;
+
         const opAnchor = document.getElementById('operatorAnchor');
-        if (opAnchor && dist > 8) {
+        if (opAnchor && dist > 6) {
           opAnchor.setAttribute('transform', 'rotate(' + angleDeg + ')');
         }
 
-        // Strefa szara vs czerwona (strzał + redirect)
+        // Strefa szara vs czerwona (strzał + redirect + Velocity Gating)
         if (dist >= HUD_FIRE_THRESHOLD) {
-          hudPill.className = 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-red-600 text-white animate-pulse shadow';
-          hudPill.innerText = '🔥 CZERWONA: STRZAŁ & REDIRECT!';
-          startShooting();
+          // Jeśli kciuk leci zbyt gwałtownie (flick > 1.2 deg/ms), wstrzymaj strzał (Velocity Gating)
+          if (angularVelocity > 1.2) {
+            hudPill.className = 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-600 text-white shadow';
+            hudPill.innerText = '⚡ FLICK TURN: VELOCITY GATING (BLOKADA OGNIA)';
+            stopShooting();
+          } else {
+            hudPill.className = 'text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-red-600 text-white animate-pulse shadow';
+            hudPill.innerText = '🔥 CZERWONA: STRZAŁ & REDIRECT!';
+            startShooting();
+          }
         } else {
           hudPill.className = 'text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-cyan-900 border border-cyan-500 text-cyan-300 shadow';
           hudPill.innerText = '🎯 SZARA: CELOWANIE 360°';
@@ -749,18 +840,20 @@
       };
 
       hudPad.addEventListener('pointerdown', (e) => {
-        isTouching = true;
+        isTouchingAim = true;
+        lastAngleTime = performance.now();
+        angularVelocity = 0;
         hudPad.setPointerCapture(e.pointerId);
-        handlePad(e.clientX, e.clientY);
+        handleAimPad(e.clientX, e.clientY);
       });
 
       hudPad.addEventListener('pointermove', (e) => {
-        if (!isTouching) return;
-        handlePad(e.clientX, e.clientY);
+        if (!isTouchingAim) return;
+        handleAimPad(e.clientX, e.clientY);
       });
 
-      const endTouch = () => {
-        isTouching = false;
+      const endAimTouch = () => {
+        isTouchingAim = false;
         hudKnob.style.left = '64px';
         hudKnob.style.top = '64px';
         hudPill.className = 'text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300 mb-1 shadow';
@@ -768,8 +861,115 @@
         stopShooting();
       };
 
-      hudPad.addEventListener('pointerup', endTouch);
-      hudPad.addEventListener('pointercancel', endTouch);
+      hudPad.addEventListener('pointerup', endAimTouch);
+      hudPad.addEventListener('pointercancel', endAimTouch);
+    }
+
+    // Interaktywny Joystick Ruchu (Lewy kciuk: Przemieszczanie i Wektor Strafe)
+    const movePad = document.getElementById('hudMovePad');
+    const moveKnob = document.getElementById('hudMoveKnob');
+    const moveLabel = document.getElementById('hudMoveLabel');
+    const playerGroup = document.getElementById('playerGroup');
+    const moveVectorLine = document.querySelector('#moveVectorGroup line');
+    const moveVectorPoly = document.querySelector('#moveVectorGroup polygon');
+    const moveVectorText = document.querySelector('#moveVectorGroup text');
+
+    let isTouchingMove = false;
+    let playerX = 420;
+    let playerY = 230;
+    let moveAnimFrame = null;
+    let moveVx = 0;
+    let moveVy = 0;
+
+    function updatePlayerPosition() {
+      if (isTouchingMove && (moveVx !== 0 || moveVy !== 0)) {
+        playerX += moveVx * 2.2;
+        playerY += moveVy * 2.2;
+        // Granice korytarza w mockupie
+        playerX = Math.max(340, Math.min(580, playerX));
+        playerY = Math.max(160, Math.min(300, playerY));
+        if (playerGroup) {
+          playerGroup.setAttribute('transform', `translate(${playerX}, ${playerY})`);
+        }
+      }
+      if (isTouchingMove) {
+        moveAnimFrame = requestAnimationFrame(updatePlayerPosition);
+      }
+    }
+
+    if (movePad) {
+      const handleMovePad = (clientX, clientY) => {
+        const rect = movePad.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        let dist = Math.sqrt(dx * dx + dy * dy);
+
+        const maxMoveDist = 42;
+        if (dist > maxMoveDist) {
+          dx = (dx / dist) * maxMoveDist;
+          dy = (dy / dist) * maxMoveDist;
+          dist = maxMoveDist;
+        }
+
+        moveKnob.style.left = (56 + dx) + 'px';
+        moveKnob.style.top = (56 + dy) + 'px';
+
+        moveVx = dx / maxMoveDist;
+        moveVy = dy / maxMoveDist;
+
+        if (dist > 8) {
+          if (dist > 30) {
+            moveLabel.innerText = '⚡ SPRINT';
+            moveLabel.className = 'text-[9px] font-black text-cyan-300 absolute top-1 uppercase animate-pulse';
+          } else {
+            moveLabel.innerText = '🚶 RUCH / STRAFE';
+            moveLabel.className = 'text-[9px] font-bold text-slate-300 absolute top-1 uppercase';
+          }
+
+          // Aktualizacja wektora strafe na modelu gracza
+          if (moveVectorLine) {
+            moveVectorLine.setAttribute('x2', dx);
+            moveVectorLine.setAttribute('y2', dy);
+          }
+          if (moveVectorPoly) {
+            moveVectorPoly.setAttribute('points', `${dx},${dy} ${dx - 8},${dy - 5} ${dx - 5},${dy - 8}`);
+          }
+          if (moveVectorText) {
+            moveVectorText.setAttribute('x', dx - 20);
+            moveVectorText.setAttribute('y', dy + 15);
+          }
+        }
+      };
+
+      movePad.addEventListener('pointerdown', (e) => {
+        isTouchingMove = true;
+        movePad.setPointerCapture(e.pointerId);
+        handleMovePad(e.clientX, e.clientY);
+        cancelAnimationFrame(moveAnimFrame);
+        moveAnimFrame = requestAnimationFrame(updatePlayerPosition);
+      });
+
+      movePad.addEventListener('pointermove', (e) => {
+        if (!isTouchingMove) return;
+        handleMovePad(e.clientX, e.clientY);
+      });
+
+      const endMoveTouch = () => {
+        isTouchingMove = false;
+        moveVx = 0;
+        moveVy = 0;
+        moveKnob.style.left = '56px';
+        moveKnob.style.top = '56px';
+        moveLabel.innerText = 'Ruch / Strafe';
+        moveLabel.className = 'text-[9px] font-bold text-slate-400 absolute top-1 uppercase pointer-events-none';
+        cancelAnimationFrame(moveAnimFrame);
+      };
+
+      movePad.addEventListener('pointerup', endMoveTouch);
+      movePad.addEventListener('pointercancel', endMoveTouch);
     }
   </script>
 </body>
