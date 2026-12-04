@@ -430,3 +430,49 @@
 
 ### 2. Bieżący stan projektu:
 - Bez zmian w kodzie źródłowym projektu; zaktualizowano wiedzę operacyjną dotyczącą doboru modeli AI w Antigravity.
+
+---
+
+## Sesja (16.11.2026 / zamknięcie 04.12.2026) - Zwiększenie Cantingu Broni i Ochrona Nadgarstka w Wychyleniu (`TacticalLeanRig`)
+
+### 1. Zrealizowane zadania:
+- **Analiza i kalibracja widoczności broni w kamerze `80°` (`TacticalLeanRig.cs`):**
+  - Zwiększono `weaponCantAngle` do `42°` (`[Range(0f, 65f)]`) oraz rozszerzono `[Range]` dla `weaponLateralShift` do `0f..0.16f` (`0.065f`), aby profil boczny broni z magazynkiem był wyraźnie czytelny z góry i nie kolidował z klatką piersiową.
+  - W `ApplyArmAndWeaponRig()` zmieniono oś cantingu z poziomego `aimForward` na rzeczywistą oś lufy 3D (`_baselineRHandRot * _rifleBarrelLocalDir` z fallbackiem do `aimForward`).
+  - Dodano `forearmTwistShare` (`0.45f`, `[Range(0f, 0.75f)]`) i metodę `ApplyForearmTwist()` w `SolveTwoBoneIK()`, przenoszącą część skrętu dłoni (*swing-twist*) na kość przedramienia (`midBone`).
+- **Scena i weryfikacja (`SampleScene.unity`):**
+  - Zaktualizowano zserializowane wartości `leanRig` (`weaponCantAngle: 42`, `weaponLateralShift: 0.065`, `forearmTwistShare: 0.45`) i zweryfikowano kompilację `Assembly-CSharp.csproj` oraz `Assembly-CSharp-Editor.csproj` (`0` błędów, `0` ostrzeżeń).
+
+### 2. Bieżący stan projektu:
+- Zmiany w `C:\Users\kubas\My project\Assets\Scripts\TacticalLeanRig.cs` oraz `forearmTwistShare: 0.45` są obecne; w obecnym stanie `SampleScene.unity` (`04.12.2026`, linie `1074–1075`) zapisane są ponownie wartości `weaponCantAngle: 15` i `weaponLateralShift: 0.025` (do ewentualnego podbicia w Inspektorze Unity po testach w Play Mode).
+
+---
+
+## Sesja (29.11.2026 – 04.12.2026) - Konfiguracja Android Build Support i Wdrożenie APK na Telefon (`SM-A546B`)
+
+### 1. Zrealizowane zadania:
+- **Diagnostyka środowiska i urządzenia:** Zweryfikowano podłączenie telefonu Samsung `SM-A546B` (`RZCWA0KLA1F`) przez ADB oraz zidentyfikowano brak modułu `AndroidPlayer` w Unity `6000.6.9f1`.
+- **Instalacja i aktywacja profilu Android w Unity 6:**
+  - Doinstalowano przez Unity Hub pakiet **Android Build Support** (`OpenJDK`, `SDK & NDK Tools`).
+  - Utworzono i aktywowano profil `Assets/Settings/Build Profiles/Android™.asset` w `C:\Users\kubas\My project`.
+- **Konfiguracja `Player Settings` i pierwszy build `.apk`:**
+  - Ustawiono identyfikator `com.kubas.tacticalarena` (`Kubas` / `TacticalArena`) oraz orientację `Landscape Left`.
+  - Zbudowano i zainstalowano `Builds/TacticalArena.apk` na urządzeniu docelowym oraz omówiono szybki workflow aktualizacji (`Ctrl+B` oraz `Development Build` + `Patch And Run` z wyłączonym `Strip Engine Code`).
+
+### 2. Bieżący stan projektu:
+- Projekt Unity `C:\Users\kubas\My project` posiada skonfigurowany profil budowania na Androida (`SM-A546B`), a bieżący rozwój i testy prowadzone są w Unity Editorze.
+
+
+---
+
+## Sesja (01.12.2026 – 04.12.2026) - Zasady Współpracy i Reguła Rekomendacji Modelu (`GEMINI.md`)
+
+### 1. Zrealizowane zadania:
+- **Analiza kosztów przełączania modeli i współpracy:**
+  - Wyjaśniono wpływ zmiany modelu w trakcie trwania sesji na zużycie okna kontekstowego (brak kosztu samego przełączenia, ale pełna historia rozmowy trafia do nowego modelu przy kolejnym prompcie).
+  - Zidentyfikowano główne punkty tarcia (zbyt długie sesje, pomijanie bramki `\go`, brak szybkiego przeglądu stanu po starcie nowej sesji) i ustalono usprawnienia workflow.
+- **Aktualizacja protokołu w `GEMINI.md`:**
+  - Dodano obowiązkową zasadę **Rekomendacja Modelu przed `\go`**, wymagającą wskazania optymalnego modelu wraz z uzasadnieniem kosztowo-wydajnościowym przed każdą Fazą 2.
+
+### 2. Bieżący stan projektu:
+- Protokół operacyjny w `GEMINI.md` oraz dziennik `SESSIONS_LOG.md` są zsynchronizowane i gotowe do kolejnych sesji wdrożeniowych.
