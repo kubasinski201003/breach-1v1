@@ -351,6 +351,42 @@
 
 ---
 
+## Sesja 11 (04.12.2026) - Przebudowa VFX Dymu Wylotowego (FBM), Pula Smug (`Tracer Streak`) i Naprawa URP (`TanWallDemo`)
+
+### 1. Zrealizowane zadania:
+- **Eliminacja kwadratowych cząsteczek i nowy dym wylotowy AK-74 (`WeaponFireController.cs`):**
+  - Naprawiono przyczynę renderowania litych kwadratów w URP (zastąpiono domyślnie nieprzezroczysty materiał `Particles/Unlit` gwarantowanym w `GraphicsSettings.asset` shaderem `Sprites/Default` z `ZWrite Off` i Premultiplied Alpha).
+  - Wdrożono proceduralny generator tekstury kłębu dymu `128×128` (`CreateProceduralSmokePuffTexture`) oparty o 4-oktawowy FBM (`PerlinNoise` + *domain warping* + 4 płaty obłoku) z gwarantowanym `alpha == 0` dla `r >= 0.90`.
+  - Zaimplementowano trójwarstwową fizykę gazów prochowych AK-74 (`EmitRealisticGunsmoke`): strumień główny hamowany oporem powietrza (`limitVelocityOverLifetime`), boczne przedmuchy z dwukomorowego hamulca wylotowego oraz unoszącą się smużkę cieplną znad lufy (*Barrel Wisp*) z ekspansją rozmiaru (`0.42x -> 1.88x`) i turbulencją `noise`.
+- **Zastąpienie ciągłej linii strzału szybkimi smugami pocisków (`Tracer Streak Pool`):**
+  - Zastąpiono pojedynczą ciągłą linię od lufy do ściany bezalokacyjną pulą 8 szybkich pocisków smugowych (`tracerSpeed = 155 m/s`, `tracerStreakLength = 2.2 m`) z jasną głowicą i zanikającym ogonem oraz synchronizacją iskier uderzenia w chwili dotarcia smugi do celu.
+- **Precyzja wylotu lufy (`FirePoint`) i higiena pamięci:**
+  - Przeniesiono obsługę strzału do `LateUpdate` (`[DefaultExecutionOrder(50)]`), podpięto fizyczny anchor `FirePoint` (`(0, 0.026, 0.592)`) na końcu lufy AK-74 oraz współrzędne świata `origin + offset` w `EmitParams`.
+  - Wdrożono bezalokacyjny `Physics.RaycastNonAlloc` ignorujący hierarchię własnego operatora oraz `OnDestroy()` zwalniające dynamiczne tekstury i materiały z VRAM.
+- **Naprawa błędu Safe Mode w `TanWallDemo.cs` i `TanOutline.shader`:**
+  - Naprawiono `error CS0246` (`using MyProject;`), zaktualizowano `FindAnyObjectByType<SoldierController>()`, dodano obsługę `_BaseColor` w URP oraz przepisano `TanOutline.shader` na natywny URP `HLSLPROGRAM` z równomiernym poszerzeniem konturu bez rozrywania narożników `Cube`.
+
+### 2. Bieżący stan projektu:
+- Wszystkie skrypty w `C:\Users\kubas\My project` kompilują się z `0` błędami i `0` ostrzeżeniami w zmodyfikowanych modułach; Play Mode zweryfikowany przez użytkownika.
+- Smuga pocisku, ogień wylotowy i miękki dym prochowy wychodzą precyzyjnie z czubka lufy AK-74.
+
+---
+
+## Sesja (29.11.2026 – 04.12.2026) - Interaktywne Joysticki Dual-Stick w Mockupie & Podgląd Mobilny ADB
+
+### 1. Zrealizowane zadania:
+- **Interaktywny Joystick Ruchu 360° (`#hudMovePad` w `game_mockup.html`):**
+  - Zaimplementowano obsługę dotyku/myszy (`pointerdown`/`pointermove`/`pointerup`), płynne poruszanie operatorem w korytarzu (`requestAnimationFrame` z clampingiem granic), dynamiczny wektor `STRAFE` oraz przełączanie w tryb `SPRINT` przy pełnym wychyleniu.
+- **Ulepszenie Smart Dual-Zone Joystick (`#hudDualZonePad`):**
+  - Dodano algorytm **Velocity Gating** blokujący przypadkowy strzał na czerwonym pierścieniu przy gwałtownym obrocie celownika ($\omega > 1.2^\circ/\text{ms}$).
+- **Wdrożenie testowe na telefon (`SM-A546B`) przez ADB:**
+  - Przesłano `game_mockup.html` na urządzenie i skonfigurowano mostek `adb reverse tcp:8080` z lokalnym serwerem podglądu.
+
+### 2. Bieżący stan projektu:
+- Mockup `game_mockup.html` posiada pełne sterowanie Dual-Stick z Velocity Gating oraz zaktualizowaną stylizację i manekina treningowego; główny rozwój rozgrywki przeniesiono do projektu Unity (`C:\Users\kubas\My project`).
+
+---
+
 ## Zamknięcie Sesji (04.12.2026) - Synchronizacja Logów & Stanu Projektu
 - Zunifikowano wpisy z sesji z dnia 04.12.2026 w `SESSIONS_LOG.md` (architektura CCTV/dronów/dźwięku, prototyp ściany Tan + Outline, manekin treningowy oraz system ognia AK-74 z VFX w Unity).
 - Zatwierdzono stan repozytorium lokalnego commitem zamykającym sesję.
