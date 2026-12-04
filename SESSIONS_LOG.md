@@ -331,3 +331,20 @@
 ### 2. Bieżący stan projektu:
 - `game_mockup.html` posiada działający cel treningowy do testowania strzelania.
 - Kolejny krok: wdrożenie analogicznego manekina (celu z `Collider` + skryptem HP/reakcji na trafienie) w projekcie Unity (`C:\Users\kubas\My project`).
+
+---
+
+## Sesja 10 (04.12.2026) - Przejście na testy w Unity Editorze & Implementacja Strzelania (AK-74)
+
+### 1. Zrealizowane zadania:
+- **Zmiana workflow testowania:** Rezygnacja z budowania/odświeżania na fizycznym telefonie przez Unity na rzecz szybkiego prototypowania i testowania wyłącznie w **Unity Editorze (PC)** (`C:\Users\kubas\My project`).
+- **System strzelania (`WeaponFireController.cs`):**
+  - Utworzono `C:\Users\kubas\My project\Assets\Scripts\WeaponFireController.cs` z obsługą strzelania z prawego joysticka (`MobileInputManager.Instance.IsTouchFiring`) oraz LPM na PC (z ignorowaniem kliknięć w elementy UI).
+  - Zaimplementowano ogień ciągły (600 RPM / `0.1s` interwał), `Physics.Raycast` oraz tymczasową smugę pocisku (`LineRenderer`).
+  - Dodano automatyczne wykrywanie czubka lufy (`ResolveMuzzlePoint()` -> `AutoMuzzlePoint` podpięty jako dziecko `AK74`), dzięki czemu strzały wychodzą bezpośrednio z końca lufy również podczas wychylania operatora (`TacticalLeanRig`).
+- **Integracja z operatorem (`SoldierController.cs`):**
+  - Dodano `[RequireComponent(typeof(WeaponFireController))]` do `SoldierController.cs`.
+
+### 2. Bieżący stan projektu:
+- Operator w Unity (`My project`) posiada ruch, celowanie, wychylanie (`TacticalLeanRig`) oraz strzelanie z lufy AK-74 (`WeaponFireController`).
+- Kolejny krok: testy trafień/kolizji, odrzutu (recoil) oraz celów/przeciwników na arenie.
