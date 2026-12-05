@@ -548,3 +548,38 @@
 ### 2. Bieżący stan projektu:
 - Zakończono fazę analizy i projektowania mechaniki strzelania/headshotów.
 - Kolejny krok: przejście do Fazy 2 (plan wdrożenia) lub implementacja w Unity (`\go`).
+
+
+---
+
+## Sesja (05.12.2026) - Niejednorodne Skalowanie Broni (Top-Down 80°) i Dopasowanie Chwytu (`WeaponSocketAligner`)
+
+### 1. Zrealizowane zadania:
+- **Analiza czytelności broni w widoku z góry:** Zidentyfikowano zbyt wąski profil karabinu AK-74 z kamery ~80° i wybrano niejednorodne skalowanie osi (Opcja A) zamiast ślepego równomiernego powiększania.
+- **Wdrożenie `weaponAxisScale` w `C:\Users\kubas\My project\Assets\Scripts\WeaponSocketAligner.cs`:**
+  - Dodano pole `weaponAxisScale` o domyślnych wartościach `(1.38, 1.22, 1.10)` (X = grubość/szerokość `+38%`, Y = wysokość `+22%`, Z = długość `+10%`), z zabezpieczeniem `SanitizeAxisScale()` oraz pełną wsteczną kompatybilnością sygnatur dla `WeaponMountSetup.cs`.
+  - Zaktualizowano `ApplyTwoHandAlignment()` i `AlignSocketToAimDirection()` pod wektorową skalę (`Vector3.Scale(gripLocal, worldScaleVec)`), utrzymując prawą dłoń dokładnie na chwycie pistoletowym oraz lewą dłoń na przeskalowanym łożu przez `ApplyLeftHandForendCradleIK()`.
+- **Weryfikacja kompilacji:** `Assembly-CSharp.csproj` (`0` błędów, `1` wcześniejsze ostrzeżenie `CS0649` w `VirtualJoystick.cs`) oraz `Assembly-CSharp-Editor.csproj` (`0` błędów, `0` ostrzeżeń).
+
+### 2. Bieżący stan projektu:
+- Skrypt `WeaponSocketAligner.cs` w `C:\Users\kubas\My project` gotowy do testu wizualnego w Play Mode i ewentualnego dostrojenia `Weapon Axis Scale` w Inspektorze Unity.
+
+
+---
+
+## Sesja (05.12.2026) - Poziome Wyrównanie Lufy AK-74, Stabilizacja Chodu CQB i Zgranie Osi Strzału
+
+### 1. Zrealizowane zadania:
+- **Poziome wypoziomowanie broni (`C:\Users\kubas\My project\Assets\Scripts\WeaponSocketAligner.cs`):**
+  - Zdiagnozowano zadarcie lufy AK-74 w górę jako efekt wyrównywania broni wzdłuż skośnego wektora między dłońmi w `demo_combat_idle` (`lPalmWorld - rPalmWorld`).
+  - Dodano parametr `pitchOffsetDeg` (`0°`) i rzutowanie wektorów na płaszczyznę poziomą w `ApplyTwoHandAlignment()`, ustawiając lufę równolegle do podłoża z automatycznym dopasowaniem lewej dłoni przez `ApplyLeftHandForendCradleIK()`.
+- **Eliminacja bujania tułowia i niekontrolowanego rozrzutu podczas chodu (`SoldierController.cs`, `SampleScene.unity`, `WeaponFireController.cs`):**
+  - Podniesiono `walkTorsoWeight` (`0.42` -> `0.88`) i `runTorsoWeight` (`0.30` -> `0.72`) oraz zmniejszono `maxPelvisStrafeAssist` (`14°` -> `5°`), ograniczając przeciekanie kołysania barków z klipów Mixamo.
+  - W `WeaponFireController.GetMuzzleFireDirection()` zmieniono bazowy kierunek lotu pocisku na czystą oś celowania operatora (`AimDirection`) przy zachowaniu startu smugi i ognia z `muzzlePoint.position`.
+- **Zgranie kierunku lufy AK-74 z osią celowania (`WeaponSocketAligner.cs`):**
+  - Zmieniono kolejność wykonania na `[DefaultExecutionOrder(10)]` (po `SoldierController.LateUpdate()`, przed `WeaponFireController.LateUpdate()`).
+  - Dodano `AlignSocketToAimDirection()` utrzymującą w każdej klatce oś lufy `+Z` skierowaną dokładnie w `_soldierController.AimDirection`.
+
+### 2. Bieżący stan projektu:
+- Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`Assembly-CSharp.csproj`: `0` błędów).
+- Repozytorium dokumentacji `1v1 arena` zaktualizowane i zacommitowane.
