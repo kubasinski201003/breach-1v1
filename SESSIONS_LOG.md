@@ -511,3 +511,23 @@
 ### 2. Bieżący stan projektu:
 - Skrypty `Assembly-CSharp` i `Assembly-CSharp-Editor` w `C:\Users\kubas\My project` kompilują się z `0` błędami i `0` ostrzeżeniami w zmodyfikowanych modułach.
 - Kolejny potencjalny krok: dodanie reaktywnych śladów po kulach (*Bullet Decals* + odpryski tynku) lub budowa modułowego układu pomieszczeń magazynu / manekina treningowego w Unity.
+
+
+---
+
+## Sesja (05.12.2026) - Konwersja Ściany CQB na Drewnianą Konstrukcję Killhouse & Reaktywne Przestrzeliny z AK-74
+
+### 1. Zrealizowane zadania:
+- **Eliminacja metalu, żółto-czarnych pasów BHP i wystających obwódek (`TanWallDemo.cs`):**
+  - Usunięto wszystkie szare elementy stalowe/betonowe, odbojniki BHP oraz wystające słupy, rygle i nakładki sufitowe (redukcja geometrii ściany do pojedynczej, czystej bryły `Wood_WallBody` z czarnym konturem `TanOutline` i dopasowanym 1:1 `BoxColliderem`).
+- **Nowy wzór drewna Killhouse i poziomych desek (`WarehouseWallSurface.shader`):**
+  - **Góra ściany (Cutaway Cross-Section):** Płaski przekrój stolarski (bez ukośnej siatki i bez wystających części) prezentujący dwie zewnętrzne okładziny sklejki oraz wewnętrzne drewniane słupki szkieletu (*studs* co `0.70 m`).
+  - **Przód i boki ściany:** 6 równych rzędów poziomych desek w układzie mijankowym (łączenia pionowe zsynchronizowane dokładnie z osiami słupków z górnego przekroju), z płynnymi poziomymi słojami drewna cel-shaded, okazjonalnymi sękami, różnicowaniem ciepłego odcienia desek, fazowaniem krawędzi 3D pod kamerę `80°` oraz drobnymi gwoździami na słupkach.
+- **Reaktywne trafienia pocisków w drewno (`TanWallDemo.cs` + `WeaponFireController.cs`):**
+  - Wdrożono bezalokacyjną pulę `48` przestrzelin sklejki (`WoodBulletHole_*` — ciemny otwór wlotowy z jasnym, poszarpanym wieńcem świeżo wyrwanego drewna i mikro-offsetem głębokości przeciw Z-fightingowi) oraz cząsteczkowy wyrzut drewnianych drzazg (`WoodSplinters_VFX`) i pyłu trocin (`WoodSawdust_VFX`).
+  - Podpięto `RegisterBulletHit()` w `WeaponFireController.cs` w momencie dotarcia smugi pocisku z AK-74 do ściany (zastępując metaliczne iskry).
+
+### 2. Bieżący stan projektu:
+- Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`0` błędów, `0` ostrzeżeń w `Assembly-CSharp.csproj`).
+- Ściana `TanWall_Demo` prezentuje spójny styl drewnianej ścianki CQB *Killhouse* i reaguje na ostrzał z AK-74 dziurami po kulach oraz drzazgami.
+- Kolejne kroki: budowa modułowego układu pomieszczeń *Killhouse*, system przestrzeliwania drewnianych ścian (*wall-bang*) lub manekin treningowy w Unity.
