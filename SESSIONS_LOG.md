@@ -583,3 +583,24 @@
 ### 2. Bieżący stan projektu:
 - Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`Assembly-CSharp.csproj`: `0` błędów).
 - Repozytorium dokumentacji `1v1 arena` zaktualizowane i zacommitowane.
+
+
+---
+
+## Sesja (05.12.2026) - Dynamiczny Rozrzut 2D (`Bloom`), Visual Kick i Reaktywna Tarcza CQB
+
+### 1. Zrealizowane zadania:
+- **Dynamiczny Rozrzut Poziomy 2D & Visual Kick (`C:\Users\kubas\My project\Assets\Scripts\WeaponFireController.cs`):**
+  - Zaimplementowano **First-Shot Accuracy (`0°`)** w bezruchu oraz poziomy stożek rozrzutu 2D (`±θ` wokół osi pionowej, bez rozrzutu w pionie): narastanie `bloomPerShotDeg = 1.25°` do `maxBloomDeg = 6.5°`, opóźnienie regeneracji `0.135 s` i powrót `24°/s`, bazowy rozrzut w ruchu (`walkSpreadFloorDeg = 0.75°`, `sprintSpreadFloorDeg = 2.15°`) oraz stabilizacja w `LEAN` (`leanSpreadMultiplier = 0.80`).
+  - Dodano niepsujący celowania **Visual Kick** modelu `AK74` (cofnięcie w stronę barku i mikro-praca zamka z automatycznym przywracaniem bazy przed każdym strzałem).
+- **Mikro-odrzut Kamery (`C:\Users\kubas\My project\Assets\Scripts\TacticalCamera.cs`):**
+  - Dodano sprężyste cofnięcie kadru (`AddFireKick`, `fireKickAmplitude = 0.022f`) odseparowane od bazowego `SmoothDamp`, z priorytetem wykonania `[DefaultExecutionOrder(60)]`.
+- **Reaktywna Tarcza Strzelecka CQB (`C:\Users\kubas\My project\Assets\Scripts\ShootingTargetDemo.cs`):**
+  - Stworzono automatycznie spawnującą się tarczę sylwetkową `ShootingTarget_Demo` z autokalibracją wysokości do `FirePoint` operatora, diegetycznym paskiem HP na stojaku oraz bezalokacyjną pulą `32` przestrzelin.
+  - Wdrożono strefy trafień pod 1 oś celowania (`A-Zone / Bullseye` `|x| <= 0.09 m` -> `50 DMG` + złote iskry vs `C-Zone` -> `25 DMG`), fizyczno-sprężynową reakcję płyty (`pitch` + `twist`), układanie po utracie HP (`Knockdown`) i automatyczny reset po `1.35 s`.
+  - Podpięto obsługę `ShootingTargetDemo.RegisterBulletHit(...)` w `WeaponFireController.cs` oraz dodano plik do `Assembly-CSharp.csproj`.
+
+### 2. Bieżący stan projektu:
+- Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`Assembly-CSharp` i `Assembly-CSharp-Editor`: `0` błędów; jedyne ostrzeżenie `CS0649` dotyczy wcześniejszego pola `VirtualJoystick.knobRect`).
+- Rozrzut 2D, mikro-odrzut kamery oraz tarcza strzelecka działają w trybie Play w Unity Editorze (zweryfikowano również wizualnie na zrzucie ekranu użytkownika).
+- Kolejny krok: testy balistyki/kalibracji parametrów `bloom` oraz przygotowanie hitboxów przeciwnika (`headshot` vs `body`) lub dalsza rozbudowa areny *Killhouse*.
