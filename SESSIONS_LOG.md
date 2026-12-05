@@ -531,3 +531,20 @@
 - Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`0` błędów, `0` ostrzeżeń w `Assembly-CSharp.csproj`).
 - Ściana `TanWall_Demo` prezentuje spójny styl drewnianej ścianki CQB *Killhouse* i reaguje na ostrzał z AK-74 dziurami po kulach oraz drzazgami.
 - Kolejne kroki: budowa modułowego układu pomieszczeń *Killhouse*, system przestrzeliwania drewnianych ścian (*wall-bang*) lub manekin treningowy w Unity.
+
+
+---
+
+## Sesja (05.12.2026) - Projektowanie Mechaniki Headshotów i Rozrzutu (Top-Down 80°)
+
+### 1. Zrealizowane zadania:
+- **Analiza mechaniki headshotów w rzucie z góry (1 oś celowania `yaw`):**
+  - Zaprojektowano model **koncentrycznych hitboxów 2D** (zewnętrzny okrąg = korpus `1.0x`, wewnętrzny okrąg hełmu = headshot `1.75x–2.0x` dla karabinów/SMG, `instant kill` dla broni `Release-to-Fire`).
+  - Określono zasadę **First-Shot Accuracy** (0° rozrzutu na pierwszym strzale w bezruchu / `LEAN`) oraz czytelny feedback audio-wizualny (podświetlenie kropki lasera na hełmie, metaliczny *dink*, iskra).
+- **Decyzja dotycząca recoila i rozrzutu (`bloom`):**
+  - Odrzucono klasyczny FPS recoil psujący kąt celowania kciukiem na mobile.
+  - Wybrano **poziomy stożek rozrzutu 2D (`±θ` lewo–prawo od lasera)** bez rozrzutu w pionie + lekki wizualny kick broni i kamery.
+
+### 2. Bieżący stan projektu:
+- Zakończono fazę analizy i projektowania mechaniki strzelania/headshotów.
+- Kolejny krok: przejście do Fazy 2 (plan wdrożenia) lub implementacja w Unity (`\go`).
