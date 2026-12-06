@@ -604,3 +604,22 @@
 - Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`Assembly-CSharp` i `Assembly-CSharp-Editor`: `0` błędów; jedyne ostrzeżenie `CS0649` dotyczy wcześniejszego pola `VirtualJoystick.knobRect`).
 - Rozrzut 2D, mikro-odrzut kamery oraz tarcza strzelecka działają w trybie Play w Unity Editorze (zweryfikowano również wizualnie na zrzucie ekranu użytkownika).
 - Kolejny krok: testy balistyki/kalibracji parametrów `bloom` oraz przygotowanie hitboxów przeciwnika (`headshot` vs `body`) lub dalsza rozbudowa areny *Killhouse*.
+
+
+---
+
+## Sesja (06.12.2026) - Mechanika Wybijania Dziur Strzeleckich w Ścianie (R6S Murder Holes)
+
+### 1. Zrealizowane zadania:
+- **Analiza balansu i wizualizacje koncepcyjne (`generative_ui`):**
+  - Zaprojektowano progresywną mechanikę wybijania dziur strzeleckich (*Murder Holes*) zamiast burzenia całej ściany z karabinu (zachowanie osłon i roli dla ładunku C4).
+  - Przygotowano interaktywne wizualizacje HTML/Canvas: symulację ostrzału z AK-74 (`600 RPM`) w rzucie z góry oraz podział ściany na niezależne moduły.
+- **Bezszwowy podział ściany i tekstura uszkodzeń R6S (`C:\Users\kubas\My project\Assets\Shaders\WarehouseWallSurface.shader`):**
+  - Dodano `_WallMapping` (ciągłość desek i obrysów bez wewnętrznych szwów między segmentami) oraz `_DamageAmount` (ostre, cel-shaded rysy wzdłuż słojów drewna i jasne odpryski surowej sklejki).
+- **Siatka `10 × 2` organicznych wyłomów i 2-etapowa animacja (`C:\Users\kubas\My project\Assets\Scripts\TanWallDemo.cs`):**
+  - Podniesiono wysokość ściany do `2.95 m` (`bottomPlinthHeight = 1.42 m`, `midBreachHeight = 0.90 m`), dopasowując strefę wyłomu do wysokości lufy `FirePoint` operatora, oraz dodano ciągłe boczne krawędzie konturowe (`MidSideOutline_L`/`R`).
+  - Wdrożono `20` niezależnych modułów (`0.42 m × 0.45 m`; pękanie od `3` trafień, wyłom przy `7` trafieniach), łączenie sąsiednich dziur bez podwójnych słupków, `5` zróżnicowanych wzorów poszarpanych krawędzi R6S (`RefreshBreachFrameR6S` + `SpawnEdgeSplinters`) oraz 2-etapową animację wygięcia panelu (`BeginSegmentCollapse`) i wyrzutu `7` asymetrycznych odłamków z puli `BreachChunks_Pool` na drugą stronę ściany.
+
+### 2. Bieżący stan projektu:
+- Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`dotnet build Assembly-CSharp.csproj`: `0` błędów, `1` wcześniejsze ostrzeżenie `CS0649` w `VirtualJoystick.cs`).
+- Ściana `TanWall_Demo` umożliwia wybijanie nieregularnych dziur strzeleckich z przelotem pocisków i lasera na drugą stronę.
