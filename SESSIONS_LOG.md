@@ -640,3 +640,16 @@
 
 ### 2. Bieżący stan projektu:
 - Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`Assembly-CSharp.csproj`: `0` błędów, `1` wcześniejsze ostrzeżenie `CS0649` w `VirtualJoystick.cs`).
+
+
+---
+
+## Sesja (06.12.2026) - System Wyposażania Broni (Unity)
+
+### 1. Zrealizowane zadania:
+- Utworzono `WeaponEquipManager.cs` w `C:\Users\kubas\My project\Assets\Scripts\WeaponEquipManager.cs` z automatycznym ładowaniem broni z paczki `Low Poly Weapons VOL.1`, menu ekranowym (`OnGUI`), obsługą skrótów `1–7` i `Tab`, oraz automatyczną konwersją materiałów z `Standard` na `Universal Render Pipeline/Lit` (`FixUrpMaterials`).
+- Zaktualizowano `WeaponSocketAligner.cs` (`SetWeaponTransform`) i `WeaponFireController.cs` (`RefreshWeaponReference`, `SetFireInterval`) pod dynamiczną zmianę broni.
+- Przywrócono oryginalny model `AK74` ze sceny jako pozycję `[1] AK-74`.
+
+### 2. Bieżący stan projektu:
+- System przełączania 7 broni (`AK-74`, `M4`, `Uzi`, `Benelli M4`, `M1911`, `M249`, `M107`) działa w Unity.
