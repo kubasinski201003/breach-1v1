@@ -653,3 +653,17 @@
 
 ### 2. Bieżący stan projektu:
 - System przełączania 7 broni (`AK-74`, `M4`, `Uzi`, `Benelli M4`, `M1911`, `M249`, `M107`) działa w Unity.
+
+---
+
+## Sesja (06.12.2026) - Granat w Ekwipunku i Rzut Joystickiem
+
+### 1. Zrealizowane zadania:
+- **Prototyp HTML (`game_mockup.html`):** Dodano przycisk granatu (`x2`) obok prawego joysticka oraz obsługę celowania i rzutu po puszczeniu (`Aim & Release`) z animacją lotu i wybuchu na arenie SVG.
+- **Projekt Unity (`C:\Users\kubas\My project`):**
+  - Rozszerzono `MobileInputManager.cs` o stan ekwipunku granatu (`GrenadeCount`, `IsGrenadeEquipped`, `ToggleGrenade()`, `OnGrenadeThrowRequested`) oraz automatyczne tworzenie `Btn_Grenade` i `GrenadeThrower` w `Start()`.
+  - Utworzono `GrenadeSlotUI.cs` (przycisk HUD `G x2` z podświetleniem aktywnego wyboru) oraz `GrenadeThrower.cs` (fizyczny rzut `Rigidbody` + opóźniony wybuch z `AddExplosionForce`).
+  - Zaktualizowano `MobileHUDSetup.cs` o generowanie `Btn_Grenade` obok `AimJoystick`.
+
+### 2. Bieżący stan projektu:
+- Mechanika wybierania granatu z HUD i rzutu prawym joystickiem wdrożona w `C:\Users\kubas\My project` oraz `game_mockup.html`.
