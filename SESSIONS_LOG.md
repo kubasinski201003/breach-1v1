@@ -623,3 +623,20 @@
 ### 2. Bieżący stan projektu:
 - Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`dotnet build Assembly-CSharp.csproj`: `0` błędów, `1` wcześniejsze ostrzeżenie `CS0649` w `VirtualJoystick.cs`).
 - Ściana `TanWall_Demo` umożliwia wybijanie nieregularnych dziur strzeleckich z przelotem pocisków i lasera na drugą stronę.
+
+
+---
+
+## Sesja (06.12.2026 - Popołudnie) - Kalibracja Wysokości Ściany, Krawędzi Wyłomu i Tekstury Drewna
+
+### 1. Zrealizowane zadania:
+- **Powiększenie strefy wyłomu i podwyższenie ściany (`C:\Users\kubas\My project\Assets\Scripts\TanWallDemo.cs`):**
+  - Podniesiono `cutawayHeight` z `2.95 m` do `3.45 m`, obniżono `bottomPlinthHeight` do `1.36 m` i zwiększono `midBreachHeight` z `0.90 m` do `1.20 m` (`0.60 m` na rząd), dzięki czemu w wyłomie widać głowę i barki operatora.
+- **Przebudowa krawędzi wyłomu (`SpawnEdgeSplinters`, `CreateSplinterPiece`, `GetOrCreateSplinterWedgeMesh`):**
+  - Zastąpiono prostokątne kostki z osobnym obrysem (powodujące efekt „zębów piły” i z-fighting) współdzielonym meshem ostrego klina (`SplinterWedgeMesh`), poszerzonym do `0.085–0.180 m` i pogrubionym do `0.065 m`.
+- **Poprawa przestrzelin i tekstury drewna (`TanWallDemo.cs`, `WarehouseWallSurface.shader`):**
+  - W `CreateWoodBulletHoleTexture` powiększono ciemny otwór wlotowy i usunięto symetryczny 4-ramienny kształt.
+  - W `WarehouseWallSurface.shader` zmniejszono zagęszczenie sęków (`step(0.62, ...)`) i wzmocniono kontrast słojów drewna.
+
+### 2. Bieżący stan projektu:
+- Projekt Unity (`C:\Users\kubas\My project`) kompiluje się czysto (`Assembly-CSharp.csproj`: `0` błędów, `1` wcześniejsze ostrzeżenie `CS0649` w `VirtualJoystick.cs`).
