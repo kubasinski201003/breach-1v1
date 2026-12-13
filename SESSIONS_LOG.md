@@ -683,3 +683,27 @@
 
 ### 2. Bieżący stan projektu:
 - Fundament 2D w `C:\Users\kubas\My project (1)` gotowy do uruchomienia w Unity (`TacticalCQB → Build 2D Floor & Operator Scene`) i wizualnej weryfikacji proporcji operatora oraz 7 szerokich broni przed wdrożeniem strzelania, ścian, bombsite'u i mechaniki bomby.
+
+---
+
+## Sesja (13.12.2026 - Wieczór) - Overhaul Modelu Operatora 2D: Masywne Barki, Gładkie Ramiona Béziera i Skalowanie 7 Broni
+
+### 1. Zrealizowane zadania:
+- **Diagnoza i eliminacja efektu „Slendermana” oraz przeskalowanej broni (`C:\Users\kubas\My project (1)`):**
+  - Zidentyfikowano źródła błędnych proporcji: 29% pustego marginesu w starej teksturze ręki 9-slice (proporcja długości do grubości `6.0 : 1`), zbyt duże i zbyt wysunięte bronie (`1.77×` średnicy głowy) oraz odstające, spiczaste zgięcia łokci w wersji pośredniej.
+- **Nowy renderer gładkich ramion na krzywej Béziera (`Assets/Scripts/TopDown2D/ProceduralBezierArm2D.cs`):**
+  - Utworzono bezalokacyjny komponent 2D renderujący ciągły pas `Mesh` wzdłuż kwadratowej krzywej Béziera (`18` segmentów + półkoliste końce, `Outline` na warstwie `8` + `Fill` na warstwie `10`), z płynnym zwężaniem grubości od barku do nadgarstka, jednolitym poprzecznym cieniowaniem objętościowym (zero szwu w łokciu) oraz miękkim 1-pikselowym antyaliasingiem zewnętrznym.
+  - Dopasowano materiał do aktywnego pipeline'u URP 2D (klon `sharedMaterial` ze `SpriteRenderer`a barku z `Texture2D.whiteTexture`, jawnymi `uv` i `normals`) oraz zabezpieczono czyszczenie meshy w `OnDestroy()`.
+- **Przebudowa sylwetki operatora (`ProceduralCharacter2DArt.cs`, `Operator2DRig.cs`):**
+  - Wdrożono masywne, zaokrąglone naramienniki (`GetShoulderPadSprite`, warstwa `12`) z objętościowym cieniowaniem krawędzi i wyraźnym łukiem nad nasadą ramienia.
+  - **Prawa ręka:** całkowicie prosta (`p1 = (p0 + p2) * 0.5f`), bez zagięcia, zwężająca się od `0.31 u` do `0.23 u`.
+  - **Lewa ręka:** łagodny, organiczny łuk Béziera startujący w osi przodu spod barku bez wybijania poza obrys barku (`0.33 u → 0.25 u`).
+  - Usunięto nieużywany kod kapsuł 9-slice (YAGNI) oraz dodano bezpieczne wyłączanie obiektów legacy i `ContextMenu("Reset Proportions & Weapons To Defaults")`.
+- **Kompaktowe skalowanie 7 broni i grubszy obrys (`Weapon2DData.cs`, `Weapon2DArtGenerator.cs`):**
+  - Zmniejszono wszystkie 7 broni (`weaponScale = 0.64–0.68`, wystawanie M4/AK-74 ok. `0.95×` średnicy głowy), przybliżono chwyt obu dłoni (`handScale = 0.72`) i przeliczono `muzzleLocalPos`.
+  - Wzmocniono zewnętrzny obrys broni w generatorze PNG (`5.5 px → 9.0 px`).
+- **Weryfikacja:** Pełny build `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` (`0` błędów, `0` ostrzeżeń we wszystkich zmienionych i nowych plikach).
+
+### 2. Bieżący stan projektu:
+- Model operatora 2D w `C:\Users\kubas\My project (1)` odwzorowuje referencyjną sylwetkę (masywne barki, prosta prawa ręka, płynnie zakrzywiona lewa ręka Béziera, kompaktowe 7 broni) i jest gotowy do odświeżenia w Unity (`TacticalCQB → Build 2D Floor & Operator Scene`).
+- Kolejny etap: wdrożenie systemu strzelania 2D (balistyka/rozrzut, laser, odrzut wizualny), ścian Killhouse oraz mechaniki bombsite'u / bomby.
