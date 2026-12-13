@@ -667,3 +667,19 @@
 
 ### 2. Bieżący stan projektu:
 - Mechanika wybierania granatu z HUD i rzutu prawym joystickiem wdrożona w `C:\Users\kubas\My project` oraz `game_mockup.html`.
+
+---
+
+## Sesja (13.12.2026) - Pivot na Czyste 2D Top-Down: Podłoga, Operator 2D i 7 Szerokich Broni
+
+### 1. Zrealizowane zadania:
+- **Decyzja architektoniczna:** Przejście z projektu 3D na czyste 2D Top-Down (`Unity 6000.6.9f1`, URP 2D Cross-Platform, New Input System) w nowym projekcie `C:\Users\kubas\My project (1)` z zachowaniem założeń taktycznego 1v1 CQB (site, bomba itd.). Na etapie 1 celowo pominięto mechanikę wychylania (`LEAN`), koncentrując się na podłodze, sylwetce operatora i uzbrojeniu.
+- **Generator 7 szerokich broni 2D (`Assets/Editor/Weapon2DArtGenerator.cs`):** Utworzono generator eksportujący ostre sprite'y PNG z jednolitym czarnym konturem i szerokim profilem top-down do `Assets/Sprites/Weapons2D/` dla całego zestawu 7 broni z projektu 3D (`AK-74`, `M4`, `Uzi`, `Benelli M4`, `M1911`, `M249`, `M107`).
+- **Podłoga i sylwetka operatora 2D (`Assets/Scripts/TopDown2D/`):**
+  - `ProceduralCharacter2DArt.cs` + `Floor2DView.cs`: proceduralna szara kafelkowana podłoga oraz elementy operatora (głowa, barki, 9-slice ręce odporne na zniekształcanie konturu, dłonie) zabezpieczone `HideFlags.DontSave`.
+  - `Weapon2DData.cs`, `Operator2DRig.cs`, `Operator2DController.cs`: warstwowy rig (`Barki → Dynamiczne Ręce → Dłonie → Szeroka Broń → Głowa`), ruch `WASD` (`Rigidbody2D`), celowanie 360° myszą (New Input System) oraz przełączanie 7 broni (`1–7`, scroll i pasek ekranowy).
+  - `FollowCamera2D.cs` + `Assets/Editor/Sandbox2DSceneBuilder.cs`: kamera ortograficzna 2D i narzędzie `TacticalCQB/Build 2D Floor & Operator Scene` budujące gotową scenę testową.
+- **Weryfikacja:** Kompilacja wszystkich skryptów 2D przeciwko bibliotekom Unity `6000.6.9f1` (`0` błędów, `0` ostrzeżeń C#).
+
+### 2. Bieżący stan projektu:
+- Fundament 2D w `C:\Users\kubas\My project (1)` gotowy do uruchomienia w Unity (`TacticalCQB → Build 2D Floor & Operator Scene`) i wizualnej weryfikacji proporcji operatora oraz 7 szerokich broni przed wdrożeniem strzelania, ścian, bombsite'u i mechaniki bomby.
