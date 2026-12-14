@@ -707,3 +707,44 @@
 ### 2. Bieżący stan projektu:
 - Model operatora 2D w `C:\Users\kubas\My project (1)` odwzorowuje referencyjną sylwetkę (masywne barki, prosta prawa ręka, płynnie zakrzywiona lewa ręka Béziera, kompaktowe 7 broni) i jest gotowy do odświeżenia w Unity (`TacticalCQB → Build 2D Floor & Operator Scene`).
 - Kolejny etap: wdrożenie systemu strzelania 2D (balistyka/rozrzut, laser, odrzut wizualny), ścian Killhouse oraz mechaniki bombsite'u / bomby.
+
+---
+
+## Sesja (14.12.2026) - Modułowe Ściany Segmentowe 2D (Beton & Zniszczalne Drewno)
+
+### 1. Zrealizowane zadania:
+- **Architektura i interaktywna wizualizacja 2D:**
+  - Zaprojektowano modułowy system ścian 2D (`0.50 u × 0.406 u` per segment) w kanonie `ART_STYLE_2D.md` z rozróżnieniem **Beton (Hard Cover)** vs **Drewno (Soft Wall)** oraz przeniesieniem mechaniki *Murder Holes* (`1` segment = `0.50 u` dla kul/lasera, blokuje operatora `Ø 0.75 u`) i pełnego wyłomu C4 (`2–3` segmenty) na czyste 2D.
+  - Zbudowano interaktywny podgląd 2D HTML/Canvas w czacie (`AK-74`, `C4`, podgląd kolizji 2D).
+- **Implementacja w projekcie Unity 2D (`C:\Users\kubas\My project (1)`):**
+  - `Assets/Editor/Wall2DArtGenerator.cs`: generator 6 sprite'ów PNG (`256 PPU`, paleta `ART_STYLE_2D.md`) do `Assets/Sprites/Walls2D/` (`Concrete`, `Wood`, `Cracked`, `BreachCap`, `Debris`, `SootDecal`) + `Wall2DSpriteImporter` umożliwiający późniejszą bezkodową podmianę na PNG z Nano Banana.
+  - `Assets/Scripts/TopDown2D/WallSegment2D.cs` & `Wall2D.cs`: segmentowe HP, `BoxCollider2D` kompatybilne z `Operator2DController.enableWallLeanGuard`, poprawne warstwowanie (`order 2–26`), kierunkowy cień kontaktowy niezależny od obrotu ściany, dynamiczne *Breach Caps* na poszarpanych krawędziach wyłomu, `ApplyExplosion()` i `RepairAll()`.
+  - `Assets/Scripts/TopDown2D/Wall2DSandboxTester.cs` & `Assets/Editor/Sandbox2DSceneBuilder.cs`: dodano testową arenę `Walls2D_Arena` (betonowy narożnik L + `10`-segmentowa ściana drewniana) z testowaniem LPM (*Murder Hole*), PPM (wyłom C4) i klawiszem `R` (naprawa).
+- **Weryfikacja:** Kompilacja `Assembly-CSharp.csproj` oraz `Assembly-CSharp-Editor.csproj` (`0` błędów, `0` ostrzeżeń).
+
+### 2. Bieżący stan projektu:
+- Projekt 2D (`C:\Users\kubas\My project (1)`) posiada podłogę, modularnego operatora 2D z 7 broniami, joysticki mobilne oraz w pełni funkcjonalny system zniszczalnych ścian 2D (`TacticalCQB → Build 2D Floor & Operator Scene`).
+- Kolejny krok: weryfikacja wizualna ścian w Unity Editorze (oraz ewentualna podmiana PNG na wygenerowane w Nano Banana po resecie limitu) i podpięcie systemu strzelania 2D (raycast + laser + smuga) do niszczenia ścian z broni.
+
+---
+
+## Sesja (14.12.2026) - Diagnostyka Limitu Nano Banana w Antigravity
+
+### 1. Zrealizowane zadania:
+- **Analiza szybkiego wyczerpywania limitu Nano Banana (`image-generator`):**
+  - Zidentyfikowano główne przyczyny: osobna, ciasna pula obliczeniowa dla generowania obrazów (5-godzinne okno kroczące + limit tygodniowy), zliczanie każdej edycji i wariantu jako pełnego wywołania, limity współbieżności (`429 RESOURCE_EXHAUSTED`) przy wywołaniach równoległych, wyższy koszt generacji wysokiej jakości/RGBA oraz współdzielenie limitu w ramach konta Google.
+  - Sformułowano zasady oszczędzania limitu (najpierw wireframe `\v`/tekst, 1 obraz naraz, zbiorcze poprawki w jednym prompcie).
+
+### 2. Bieżący stan projektu:
+- Bez zmian w kodzie źródłowym projektu; zaktualizowano dziennik sesji i zsynchronizowano stan repozytorium.
+
+
+## Sesja (14.12.2026) - Instalacja skilli Ponytail
+
+### 1. Zrealizowane zadania:
+- Pobrano repozytorium `DietrichGebert/ponytail` z GitHuba.
+- Zainstalowano globalnie w `C:\Users\kubas\.gemini\antigravity\skills\` cały pakiet skilli: `ponytail`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, `ponytail-review`, `ponytail-task-to-pr`.
+
+### 2. Bieżący stan projektu:
+- Środowisko Antigravity rozszerzone o skille `ponytail`.
+- W repozytorium projektu dołączono nieśledzony dotąd plik `ART_STYLE_2D.md`.
