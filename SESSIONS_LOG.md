@@ -779,3 +779,75 @@
 ### 2. Bieżący stan projektu:
 - Poprawka zapisana w `C:\Users\kubas\My project (1)\Assets\Scripts\TopDown2D\ProceduralBezierArm2D.cs`.
 - Zaktualizowano `SESSIONS_LOG.md` w repozytorium `c:\Users\kubas\Downloads\1v1 arena`.
+
+---
+
+## Sesja (14.12.2026) - Przegubowa Lewa Ręka 2D z Zaokrąglonym Łokciem i Wewnętrzną Fałdą
+
+### 1. Zrealizowane zadania:
+- **Analiza referencji i przebudowa geometrii ramienia (`C:\Users\kubas\My project (1)\Assets\Scripts\TopDown2D\ProceduralBezierArm2D.cs`):**
+  - Zastąpiono pojedynczą krzywą Béziera ciągłą ($C^1$) 3-odcinkową ścieżką `UpdateArticulatedArm` (proste ramię → zwarty, zaokrąglony łokieć z matematycznym limitem `safeMinFillet` chroniącym przed samoprzecięciem → proste przedramię).
+  - Dodano bezalokacyjną warstwę `CreaseMesh` (`sortingOrder = 11`) renderującą zwężającą się, zakrzywioną czarną fałdę rękawa po wewnętrznej stronie zgięcia łokcia (automatycznie wygaszaną na prostej ręce i odbijaną lustrzanie dla prawej ręki) oraz zwalnianie `_creaseMesh` w `OnDestroy()`.
+- **Proporcje i symetryczne wsparcie wychylenia (`Operator2DRig.cs`, `Weapon2DData.cs`):**
+  - Dopasowano nasadę lewego ramienia do krawędzi naramiennika (`leftArmStart = (0.02, 0.42)`), przekrój ramienia (`0.168 → 0.154 → 0.136`), promień łokcia (`leftElbowRoundness = 0.32`), cieniowanie (`armEdgeShadeStrength = 0.14`) oraz podpięto `UpdateArticulatedArm` pod `UpdateSymmetricBezierArm` (płynny przechwyt `Lean L <-> R`).
+  - Przesunięto `leftHandLocalPos.x` na przednio-środkową część łoża karabinów/strzelby/RKM/SMG (`M4: 0.76`, `AK-74: 0.74`, `Benelli M4: 0.76`, `M249: 0.80`, `M107: 0.77`, `Uzi: 0.61`, `M1911: 0.45`).
+- **Weryfikacja:** Pełny build `Assembly-CSharp.csproj` oraz `Assembly-CSharp-Editor.csproj` (`0` błędów, `0` ostrzeżeń).
+
+### 2. Bieżący stan projektu:
+- Zaktualizowano dziennik sesji `SESSIONS_LOG.md` oraz zsynchronizowano repozytorium `breach-1v1`.
+- Kolejne kroki projektu 2D pozostają zgodne z ostatnim stanem (weryfikacja wizualna w Unity oraz system strzelania 2D / niszczenie ścian).
+
+---
+
+## Sesja (13.12.2026 – 14.12.2026) - Kalibracja Skali i Konturu 7 Broni 2D (Eliminacja Efektu Zabawki AK-74)
+
+### 1. Zrealizowane zadania:
+- **Analiza i testy wizualne 1:1 proporcji broni 2D:**
+  - Zidentyfikowano 4 przyczyny efektu „zabawki” na AK-74 (`weaponScale = 0.65`, długość `0.98×` szerokości barków, łoże `2×` węższe od dłoni oraz kontur broni `0.023 u` — `2×` cieńszy od obrysu dłoni i ramion `0.041–0.046 u`).
+  - Przeprowadzono research proporcji top-down 2D i wyrenderowano porównanie 4 wariantów skali (zbliżenie + zoom gry `ortho=4.6` przy drzwiach `1.3 m`) wraz z pełną hierarchią 7 broni.
+- **Wdrożenie wariantu pośredniego Compact/Sweet Spot (`AK-74 = 0.88×`) w `C:\Users\kubas\My project (1)`:**
+  - `Assets/Editor/Weapon2DArtGenerator.cs`: ujednolicono grubość konturu wszystkich 7 sprite'ów broni (`9.0 px → 11.5 px`, czyli `~0.040 u` w świecie — spójnie z dłońmi i ramionami).
+  - `Assets/Scripts/TopDown2D/Weapon2DData.cs`: przeskalowano pełną drabinkę 7 broni (`M1911 0.77×`, `Uzi 0.81×`, `M4 0.86×`, `AK-74 0.88×`, `Benelli M4 0.90×`, `M249 0.89×`, `M107 0.92×`), przeliczono `muzzleLocalPos` i wyrównano symetrię `leftHandLocalPos.y` pod lustrzany przechwyt `Lean L/R`.
+- **Weryfikacja:** Build `Assembly-CSharp.csproj` oraz `Assembly-CSharp-Editor.csproj` (`0` błędów, `0` ostrzeżeń).
+
+### 2. Bieżący stan projektu:
+- Skala i obrys wszystkich 7 broni 2D w `C:\Users\kubas\My project (1)` skalibrowane pod wariant pośredni (`AK-74 = 0.88×`, kontur `11.5 px`).
+- Repozytorium dokumentacji `1v1 arena` zaktualizowane i zsynchronizowane z `origin/master`.
+
+
+---
+
+## Sesja (13.12.2026 / zamknięcie 14.12.2026) - Proceduralne Wychylanie 2D (`Lean L/R`), Przekładanie Broni na Ramię i Kalibracja Płynności
+
+### 1. Zrealizowane zadania:
+- **Projekt mechaniki i wizualizacja 4-panelowa (`LEAN L / NEUTRAL / SWAP L <-> R / LEAN R`):**
+  - Zaprojektowano bezklatkowy, proceduralny system wychylania 2D dopasowany do kolidera `0.36 u`: głębszy przesuw korpusu (`leanBodyOffset = 0.42 u`) + przełożenie broni na zewnętrzne ramię (`LEAN L` → lewe, `LEAN R` → prawe) z lustrzaną zamianą chwytu rąk po przeciwnych krawędziach broni (zero krzyżowania) i krótkim cofnięciem *cross-chest tuck*.
+  - Odrzucono dodawanie widocznych stóp 2D oraz (po weryfikacji na zrzucie ekranu z Play Mode) usunięto pośredni `WaistAnchor` i `ContactShadow` eliminując efekt „trzeciego barku”.
+- **Implementacja w projekcie Unity 2D (`C:\Users\kubas\My project (1)`):**
+  - `Operator2DRig.cs`: wdrożono `UpdateLean()`, bezkolizyjny *mirror grip* z *cross-chest tuck*, symetryczną wymianę ról ramion Béziera (`UpdateSymmetricBezierArm`), suwak podglądu `editorPreviewLean` oraz właściwości `CurrentLean`, `IsSwappingShoulder`, `HeadWorldPosition`; skalibrowano płynniejsze tempo (`leanSmoothTime = 0.17 s`, `leanSideSwitchSmoothTime = 0.24 s`, `shoulderSwapDuration = 0.26 s`, `leanWeaponShoulderOffset = 0.16`) i usunięto osobny `bob` na głowie.
+  - `MobileInputManager.cs`: dodano przyciski HUD **`LEAN L`** / **`LEAN R`** nad lewym joystickiem z podświetleniem aktywnej strony i automatyczną inicjalizacją na istniejącym `MobileHUDCanvas`.
+  - `Operator2DController.cs` & `FollowCamera2D.cs`: podpięto hybrydowe sterowanie `Q`/`E` (tap = Toggle, przytrzymanie `>= 0.22 s` = Hold) zsynchronizowane z przyciskami mobilnymi, bezalokacyjnego strażnika kolizji ścian (`Physics2D.CircleCast`) oraz *Lean Camera Shift* (`leanShiftDistance = 0.38`, `leanShiftSmoothTime = 0.20 s`) z celowaniem względem `HeadWorldPosition` i poprawką `FindAnyObjectByType`.
+- **Weryfikacja:** `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` skompilowane czysto (`0` błędów, `0` ostrzeżeń).
+
+### 2. Bieżący stan projektu:
+- Mechanika wychylania `Lean L/R` z przekładaniem broni między ramionami, strażnikiem ścian i przyciskami mobilnymi jest w pełni zintegrowana w `C:\Users\kubas\My project (1)`.
+- Repozytorium dokumentacji `c:\Users\kubas\Downloads\1v1 arena` zaktualizowane i gotowe do wypchnięcia (`git push`).
+
+
+---
+
+## Sesja (14.12.2026) - Koncept Wyłomu Ścian 2D (Nano Banana), Biblia Stylu `ART_STYLE_2D.md` & Kalibracja Modularnego Operatora 2D
+
+### 1. Zrealizowane zadania:
+- **Wizualizacja wyłomu ścian w Nano Banana & analiza architektoniczna:**
+  - Wygenerowano koncept 2D top-down zestawiający **zniszczalną ścianę drewnianą** (szeroki, niepłaski wyłom ~2.5 kafelka z poszarpanymi krawędziami surowego drewna, cieniami kontaktowymi i kierunkowym stożkiem odłamków) z **niezniszczalną ścianą betonową** (chłodny szary żelbet).
+  - Zaprojektowano modułowy podział ścian i zidentyfikowano kluczowe punkty awarii (gładkie koliderki bez haczenia o drzazgi, brak kolizji odłamków z graczem).
+- **Biblia Stylu (`ART_STYLE_2D.md`):**
+  - Utworzono stały dokument kanonu wizualnego 2D (`#0D0D0F` kontur, paleta Atakującego/Obrońcy/Betonu/Drewna/Drzazg, kierunkowe cienie kontaktowe, wzorzec promptu Nano Banana i katalog przyszłych modeli).
+- **Modularny Operator 2D & Postawa Strzelecka (`C:\Users\kubas\My project (1)`):**
+  - Wygenerowano i skalibrowano 4 modularne sprite'y RGBA PNG w `Assets/Sprites/Operator2D/` (`Operator_Helmet_2D.png`, `Operator_TorsoVest_2D.png`, `Operator_Shoulder_2D.png`, `Operator_Glove_2D.png`) w minimalistycznym stylu 1:1 ze screena referencyjnego.
+  - Utworzono `Assets/Editor/Operator2DSpriteImporter.cs` (automatyczny `AssetPostprocessor` ustawiający `Sprite`, `PPU`, `Uncompressed` i `alphaIsTransparency`) oraz podpięto odświeżanie w `Sandbox2DSceneBuilder.cs`.
+  - Zaktualizowano `Operator2DRig.cs` (warstwa `TorsoVest`, miękki `ContactShadow` z `ProceduralCharacter2DArt.GetContactShadowSprite()`, skręt bojowy `32°`, zgięty łokieć spustowy i lustrzane odbicie pod `Lean L/R` i 7 broni) — zweryfikowano czystym buildem `Assembly-CSharp` i `Assembly-CSharp-Editor` (`0` błędów, `0` ostrzeżeń).
+
+### 2. Bieżący stan projektu:
+- Koncept wizualny, `ART_STYLE_2D.md` oraz fundamenty modularnego operatora 2D i ścian segmentowych są w pełni zsynchronizowane w repozytorium `c:\Users\kubas\Downloads\1v1 arena` i projekcie Unity `C:\Users\kubas\My project (1)`.
