@@ -765,3 +765,17 @@
 ### 2. Bieżący stan projektu:
 - Środowisko Antigravity rozszerzone o skille `ponytail`.
 - W repozytorium projektu dołączono nieśledzony dotąd plik `ART_STYLE_2D.md`.
+
+
+---
+
+## Sesja (14.12.2026) - Naprawa `IndexOutOfRangeException` w `ProceduralBezierArm2D`
+
+### 1. Zrealizowane zadania:
+- **Diagnoza i naprawa `ProceduralBezierArm2D.cs` (`C:\Users\kubas\My project (1)\Assets\Scripts\TopDown2D\ProceduralBezierArm2D.cs`):**
+  - Zidentyfikowano przyczynę 159 błędów `IndexOutOfRangeException` w `WriteCapVertices`: metoda `EnsureInitialized` w trybie `[ExecuteAlways]` sprawdzała jedynie `== null` dla buforów wierzchołków i kolorów, przez co po przeładowaniu domeny lub zmianie stałych rozmiaru nie realokowała mniejszych tablic pozostałych w pamięci.
+  - Rozszerzono warunki w `EnsureInitialized` o weryfikację `Length != TotalOutlineVerts`, `Length != TotalFillVerts`, `Length != TotalCreaseVerts` oraz odpowiadających im tablic kolorów.
+
+### 2. Bieżący stan projektu:
+- Poprawka zapisana w `C:\Users\kubas\My project (1)\Assets\Scripts\TopDown2D\ProceduralBezierArm2D.cs`.
+- Zaktualizowano `SESSIONS_LOG.md` w repozytorium `c:\Users\kubas\Downloads\1v1 arena`.
