@@ -710,6 +710,23 @@
 
 ---
 
+## Sesja (14.12.2026) - Model Operatora 1:1 ze Screenem Nano Banana, Warstwy Modularne & Płynny Lean L/R
+
+### 1. Zrealizowane zadania:
+- **Ekstrakcja modelu 1:1 na warstwy PNG (`C:\Users\kubas\My project (1)\Assets\Sprites\Operator2D\`):**
+  - Wyodrębniono z referencji Nano Banana czyste, wycięte z tła sprite'y w skali posadzki (`364 PPU`): `Operator_Helmet_2D.png` (hełm z paskiem, goglami i czubkiem nosa), `Operator_TorsoVest_2D.png` (oliwkowy Plate Carrier z ładownicą, radiem i uszczelnionym ciemnym kołnierzem bez prześwitów za głową), `Operator_Rifle_2D.png` (oczyszczony z palców karabin z domkniętą kolbą), `Operator_Glove_2D.png`, `Operator_TriggerGlove_2D.png` (z wydłużonym palcem wskazującym) oraz `Operator_Fingers_2D.png` (4 palce obejmujące łoże od wierzchu na warstwie `18`).
+- **Importer i automatyczna synchronizacja (`Assets/Editor/Operator2DSpriteImporter.cs`):**
+  - Skonfigurowano `ReferencePixelsPerUnit = 364f`, niestandardowe pivoty dla `Operator_FullBody_2D.png` i `Operator_Rifle_2D.png` oraz automatyczne odświeżanie sceny po rekompilacji (`[InitializeOnLoadMethod]`).
+- **Rękawy Béziera 1:1 i płynna animacja Lean L/R (`ProceduralBezierArm2D.cs`, `Operator2DRig.cs`, `Weapon2DData.cs`):**
+  - Naprawiono konwersję kolorów wierzchołków `sRGB -> Linear` w URP 2D oraz dodano komiksową teksturę rękawów: fałdy materiału (`EmitDiagonalCrease`), 2-tonowy cel-shading, obramowaną łatę Velcro, mankiet nadgarstka, elastyczną opaskę i zaokrąglony nałokietnik (`MaxDetailQuads = 84`).
+  - Połączono warstwy 1:1 z płynną animacją wychylenia (`leanSmoothTime = 0.17f`, `leanSideSwitchSmoothTime = 0.24f`, `shoulderSwapDuration = 0.26f`, *cross-chest tuck* `swapTuckBackDistance = 0.090f`, bezkolizyjne minięcie dłoni `swapHandClearance = 0.026f`) z automatyczną migracją sceny (`CurrentRigVersion = 3`).
+
+### 2. Bieżący stan projektu:
+- `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` w `C:\Users\kubas\My project (1)` kompilują się z `0` błędów i `0` ostrzeżeń.
+- Operator 2D odwzorowuje 1:1 wygląd z referencji Nano Banana przy zachowaniu płynnej animacji rąk i przekładania broni podczas `Lean L/R`.
+
+---
+
 ## Sesja (14.12.2026) - Modułowe Ściany Segmentowe 2D (Beton & Zniszczalne Drewno)
 
 ### 1. Zrealizowane zadania:
