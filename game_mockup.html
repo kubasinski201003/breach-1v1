@@ -175,10 +175,16 @@
             <text x="470" y="288" fill="#ef4444" font-size="10" font-weight="bold" text-anchor="middle">⚠️ ŚCIANA PEŁNA: ZASŁANIA WROGA I PODŁOGĘ!</text>
           </g>
 
-          <!-- Ściana w nowym stylu (Tan + gruby czarny kontur) -->
+          <!-- Ściana drewniana (Tan + gruby czarny kontur) -->
           <g id="tanStyleWall">
             <rect x="475" y="215" width="110" height="22" rx="2" fill="#9a6b3f" stroke="#000000" stroke-width="3.5" />
             <rect x="479" y="219" width="102" height="7" rx="1" fill="#b88454" />
+          </g>
+
+          <!-- Ściana betonowa (Szary beton + gruby czarny kontur) -->
+          <g id="concreteStyleWall">
+            <rect x="475" y="155" width="110" height="22" rx="2" fill="#64748b" stroke="#000000" stroke-width="3.5" />
+            <rect x="479" y="159" width="102" height="7" rx="1" fill="#94a3b8" />
           </g>
 
           <!-- Prawy Pokój (Cel [A]): Ściany 3D i Skrzynia -->
@@ -278,6 +284,12 @@
               <line x1="4" y1="-4" x2="4" y2="4" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
               <!-- M4A1 Rifle with Tactical Laser -->
               <rect x="8" y="-2.5" width="28" height="5" fill="#09090b" stroke="#000000" stroke-width="1.5" rx="1" />
+              <!-- Muzzle Flash (zawsze na końcu lufy, obraca się i przechyla razem z bronią) -->
+              <g id="muzzleFlashGroup" transform="translate(36, 0)" style="display: none;">
+                <polygon points="0,-3 22,-10 14,0 22,10 0,3" fill="#f97316" opacity="0.95" />
+                <polygon points="0,-1.5 14,-5 9,0 14,5 0,1.5" fill="#fef08a" />
+                <circle cx="2" cy="0" r="3.5" fill="#ffffff" />
+              </g>
               <line id="laserBeam" x1="36" y1="0" x2="360" y2="0" stroke="#ef4444" stroke-width="1.5" class="laser-glow" />
               <circle id="laserDot" cx="360" cy="0" r="3" fill="#ef4444" class="laser-glow" />
             </g>
@@ -293,6 +305,9 @@
           </g>
 
         </g>
+
+        <!-- Warstwa efektów VFX (dziury po kulach, iskry, drzazgi, pył, smugi) -->
+        <g id="vfxLayer" pointer-events="none"></g>
       </svg>
 
       <!-- ================= HUD ON-SCREEN CONTROLS ================= -->
@@ -787,26 +802,211 @@
       updateInventoryUI();
     }
 
+    // Stan ścian testowych (drewno vs beton)
+    const wallsState = {
+      wood: { id: 'tanStyleWall', x: 475, y: 215, w: 110, h: 22, hp: 100, maxHp: 100, damagePerHit: 25, destroyed: false },
+      concrete: { id: 'concreteStyleWall', x: 475, y: 155, w: 110, h: 22, hp: 300, maxHp: 300, damagePerHit: 8, destroyed: false }
+    };
+
+    // Dokładna pozycja i kierunek lufy w przestrzeni SVG (uwzględnia obrót i przechylenie Lean)
+    function getMuzzleWorldPose() {
+      const svg = document.getElementById('gameCanvas');
+      const muzzle = document.getElementById('muzzleFlashGroup');
+      if (!svg || !muzzle) return { x: playerX + 36, y: playerY, dx: 1, dy: 0 };
+
+      const ctm = svg.getScreenCTM().inverse().multiply(muzzle.getScreenCTM());
+      const pt0 = svg.createSVGPoint();
+      pt0.x = 0; pt0.y = 0;
+      const p0 = pt0.matrixTransform(ctm);
+
+      const pt1 = svg.createSVGPoint();
+      pt1.x = 1; pt1.y = 0;
+      const p1 = pt1.matrixTransform(ctm);
+
+      const dx = p1.x - p0.x;
+      const dy = p1.y - p0.y;
+      const len = Math.hypot(dx, dy) || 1;
+      return { x: p0.x, y: p0.y, dx: dx / len, dy: dy / len };
+    }
+
+    function raycastRect(ox, oy, dx, dy, rect, maxDist) {
+      let tmin = 0;
+      let tmax = maxDist;
+      if (Math.abs(dx) < 1e-6) {
+        if (ox < rect.x || ox > rect.x + rect.w) return null;
+      } else {
+        const tx1 = (rect.x - ox) / dx;
+        const tx2 = (rect.x + rect.w - ox) / dx;
+        tmin = Math.max(tmin, Math.min(tx1, tx2));
+        tmax = Math.min(tmax, Math.max(tx1, tx2));
+      }
+      if (Math.abs(dy) < 1e-6) {
+        if (oy < rect.y || oy > rect.y + rect.h) return null;
+      } else {
+        const ty1 = (rect.y - oy) / dy;
+        const ty2 = (rect.y + rect.h - oy) / dy;
+        tmin = Math.max(tmin, Math.min(ty1, ty2));
+        tmax = Math.min(tmax, Math.max(ty1, ty2));
+      }
+      if (tmax >= tmin && tmin >= 0 && tmin <= maxDist) {
+        return { dist: tmin, x: ox + dx * tmin, y: oy + dy * tmin };
+      }
+      return null;
+    }
+
+    let muzzleFlashTimer = null;
+    function spawnMuzzleFlash() {
+      const flash = document.getElementById('muzzleFlashGroup');
+      if (!flash) return;
+      if (muzzleFlashTimer) clearTimeout(muzzleFlashTimer);
+      flash.style.display = 'inline';
+      muzzleFlashTimer = setTimeout(() => {
+        flash.style.display = 'none';
+      }, 75);
+    }
+
+    function spawnTracer(x1, y1, x2, y2) {
+      const vfx = document.getElementById('vfxLayer');
+      if (!vfx) return;
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1);
+      line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2);
+      line.setAttribute('y2', y2);
+      line.setAttribute('stroke', '#fef08a');
+      line.setAttribute('stroke-width', '2');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('opacity', '0.9');
+      vfx.appendChild(line);
+      setTimeout(() => line.remove(), 55);
+    }
+
+    // Tylko dziury (bez pęknięć) + cząsteczki 1:1 z grafiki top-down
+    function spawnWallImpact(x, y, material, dx, dy) {
+      const vfx = document.getElementById('vfxLayer');
+      if (!vfx) return;
+
+      // 1. Dziura po kuli (bez pęknięć)
+      const hole = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      hole.setAttribute('cx', x);
+      hole.setAttribute('cy', y);
+      if (material === 'wood') {
+        hole.setAttribute('r', '3.2');
+        hole.setAttribute('fill', '#27170c');
+        hole.setAttribute('stroke', '#5c3a21');
+        hole.setAttribute('stroke-width', '1');
+      } else {
+        hole.setAttribute('r', '2.8');
+        hole.setAttribute('fill', '#1e293b');
+        hole.setAttribute('stroke', '#cbd5e1');
+        hole.setAttribute('stroke-width', '1.2');
+      }
+      vfx.appendChild(hole);
+      setTimeout(() => hole.remove(), 6000);
+
+      // 2. Pył (trociny dla drewna / szary pył dla betonu)
+      const dust = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dust.setAttribute('cx', x - dx * 4);
+      dust.setAttribute('cy', y - dy * 4);
+      dust.setAttribute('r', material === 'wood' ? '5' : '7');
+      dust.setAttribute('fill', material === 'wood' ? '#d6b48a' : '#94a3b8');
+      dust.setAttribute('opacity', '0.7');
+      vfx.appendChild(dust);
+      setTimeout(() => dust.remove(), 180);
+
+      // 3. Cząsteczki odbijające się od ściany (drzazgi vs iskry i gruz)
+      const count = material === 'wood' ? 5 : 6;
+      for (let i = 0; i < count; i++) {
+        const spread = (Math.random() - 0.5) * 1.4;
+        const speed = 10 + Math.random() * 14;
+        const bx = (-dx + spread * 0.5) * speed;
+        const by = (-dy + spread * 0.5) * speed;
+
+        if (material === 'wood') {
+          const splinter = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          splinter.setAttribute('x1', x);
+          splinter.setAttribute('y1', y);
+          splinter.setAttribute('x2', x + bx * 0.45);
+          splinter.setAttribute('y2', y + by * 0.45);
+          splinter.setAttribute('stroke', i % 2 === 0 ? '#9a6b3f' : '#d6b48a');
+          splinter.setAttribute('stroke-width', '1.8');
+          vfx.appendChild(splinter);
+          setTimeout(() => splinter.remove(), 140);
+        } else {
+          const isSpark = i < 4;
+          const p = document.createElementNS('http://www.w3.org/2000/svg', isSpark ? 'line' : 'circle');
+          if (isSpark) {
+            p.setAttribute('x1', x);
+            p.setAttribute('y1', y);
+            p.setAttribute('x2', x + bx * 0.55);
+            p.setAttribute('y2', y + by * 0.55);
+            p.setAttribute('stroke', i % 2 === 0 ? '#fef08a' : '#f97316');
+            p.setAttribute('stroke-width', '1.6');
+          } else {
+            p.setAttribute('cx', x + bx * 0.4);
+            p.setAttribute('cy', y + by * 0.4);
+            p.setAttribute('r', '1.8');
+            p.setAttribute('fill', '#475569');
+          }
+          vfx.appendChild(p);
+          setTimeout(() => p.remove(), 140);
+        }
+      }
+    }
+
+    function fireSingleShot() {
+      if (ammo <= 0) {
+        stopShooting();
+        return;
+      }
+      ammo--;
+      document.getElementById('ammoCount').innerText = ammo;
+
+      const pose = getMuzzleWorldPose();
+      spawnMuzzleFlash();
+
+      // Sprawdź trafienie w ściany (drewno / beton)
+      let closestHit = null;
+      let hitMaterial = null;
+      for (const [mat, wall] of Object.entries(wallsState)) {
+        if (wall.destroyed) continue;
+        const hit = raycastRect(pose.x, pose.y, pose.dx, pose.dy, wall, 360);
+        if (hit && (!closestHit || hit.dist < closestHit.dist)) {
+          closestHit = hit;
+          hitMaterial = mat;
+        }
+      }
+
+      if (closestHit) {
+        spawnTracer(pose.x, pose.y, closestHit.x, closestHit.y);
+        spawnWallImpact(closestHit.x, closestHit.y, hitMaterial, pose.dx, pose.dy);
+        const wall = wallsState[hitMaterial];
+        wall.hp = Math.max(0, wall.hp - wall.damagePerHit);
+        if (wall.hp <= 0) {
+          wall.destroyed = true;
+          const el = document.getElementById(wall.id);
+          if (el) el.classList.add('hidden');
+        }
+      } else {
+        spawnTracer(pose.x, pose.y, pose.x + pose.dx * 360, pose.y + pose.dy * 360);
+        checkDummyHit();
+      }
+
+      const laser = document.getElementById('laserBeam');
+      const dot = document.getElementById('laserDot');
+      if (laser) laser.style.stroke = '#fbbf24';
+      if (dot) dot.style.fill = '#fbbf24';
+      setTimeout(() => {
+        if (laser) laser.style.stroke = '#ef4444';
+        if (dot) dot.style.fill = '#ef4444';
+      }, 50);
+    }
+
     function startShooting() {
       if (isFiring || ammo <= 0) return;
       isFiring = true;
-      const laser = document.getElementById('laserBeam');
-      const dot = document.getElementById('laserDot');
-      fireInterval = setInterval(() => {
-        if (ammo > 0) {
-          ammo--;
-          document.getElementById('ammoCount').innerText = ammo;
-          checkDummyHit();
-          if (laser) laser.style.stroke = '#fbbf24';
-          if (dot) dot.style.fill = '#fbbf24';
-          setTimeout(() => {
-            if (laser) laser.style.stroke = '#ef4444';
-            if (dot) dot.style.fill = '#ef4444';
-          }, 50);
-        } else {
-          stopShooting();
-        }
-      }, 100);
+      fireSingleShot();
+      fireInterval = setInterval(fireSingleShot, 100);
     }
 
     function stopShooting() {
@@ -1083,6 +1283,24 @@
 
       movePad.addEventListener('pointerup', endMoveTouch);
       movePad.addEventListener('pointercancel', endMoveTouch);
+    }
+
+    // Bindowanie lewego przycisku myszki (LPM) na arenie do strzelania
+    const gameCanvasEl = document.getElementById('gameCanvas');
+    if (gameCanvasEl) {
+      gameCanvasEl.addEventListener('mousedown', (e) => {
+        if (e.button === 0 && activeSlot === 'weapon') {
+          startShooting();
+        }
+      });
+      window.addEventListener('mouseup', (e) => {
+        if (e.button === 0) {
+          stopShooting();
+        }
+      });
+      gameCanvasEl.addEventListener('mouseleave', () => {
+        stopShooting();
+      });
     }
   </script>
 </body>

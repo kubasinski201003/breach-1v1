@@ -851,3 +851,11 @@
 
 ### 2. Bieżący stan projektu:
 - Koncept wizualny, `ART_STYLE_2D.md` oraz fundamenty modularnego operatora 2D i ścian segmentowych są w pełni zsynchronizowane w repozytorium `c:\Users\kubas\Downloads\1v1 arena` i projekcie Unity `C:\Users\kubas\My project (1)`.
+
+## 2026-12-16 — Sesja: VFX strzału, impact ścian i integracja Unity 2D
+- **Wizualizacja VFX (Nano Banana):** Wygenerowano referencję 2D Top-Down (`topdown_vfx_reference_sheet_1797365617199.jpg`) dla wystrzału z lufy oraz impactu w ściany drewnianą i betonową.
+- **Makieta (`game_mockup.html`):** Dodano ścianę betonową (zmniejszony damage), usunięto pęknięcia na rzecz samych dziur po kulach, dodano rozbłysk z lufy (`muzzleFlashGroup`) z obsługą wychylenia (`applyLean`) oraz zbindowano strzelanie pod LPM.
+- **Projekt Unity (`C:\Users\kubas\My project (1)`):**
+  - `WallSegment2D.cs`: Zmniejszono obrażenia dla betonu (`concreteDamageMultiplier = 0.25f`), usunięto nakładkę pęknięć i dodano `SpawnBulletHole()`.
+  - `Operator2DController.cs`: Dodano strzelanie pod LPM (`HandleShooting`, `FireShot`) z `MuzzleFlash2D`, smugą `BulletTracer2D` i raycastem w `WallSegment2D`.
+  - `Operator2DRig.cs`: Zwiększono skalę broni o 18% (`weaponVisualScale = wallScaleMul * 1.18f`) z proporcjonalnym dopasowaniem `_muzzlePoint`.
