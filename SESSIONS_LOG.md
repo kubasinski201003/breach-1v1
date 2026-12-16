@@ -859,3 +859,9 @@
   - `WallSegment2D.cs`: Zmniejszono obrażenia dla betonu (`concreteDamageMultiplier = 0.25f`), usunięto nakładkę pęknięć i dodano `SpawnBulletHole()`.
   - `Operator2DController.cs`: Dodano strzelanie pod LPM (`HandleShooting`, `FireShot`) z `MuzzleFlash2D`, smugą `BulletTracer2D` i raycastem w `WallSegment2D`.
   - `Operator2DRig.cs`: Zwiększono skalę broni o 18% (`weaponVisualScale = wallScaleMul * 1.18f`) z proporcjonalnym dopasowaniem `_muzzlePoint`.
+
+## Sesja 2026-12-16
+- **Gunsmith / Menu Broni (AK-74 & M4):**
+  - Dodano `WeaponAttachmentData.cs` (6 kategorii, po 3 akcesoria na kategorię dla AK-74 i M4, parametry broni, miejsce na Skiny i Opcje Lasera).
+  - Dodano `WeaponAttachmentVisuals.cs` oraz podpięto do `Operator2DRig.cs` (warstwy akcesoriów + przechylenie broni przy leanie).
+  - Dodano `WeaponGunsmithUI.cs` (osobne okno przed wejściem do gry, beżowo-białe tło, boczne modele `AK74_Side.png` i `M4_Side.png`, kafelki z wizualizacją wybranego akcesorium, wysuwany dolny panel z przyciemnieniem).

@@ -41,3 +41,8 @@
 - **Zero generycznego AI slop:** Zakaz tandetnych neonowych poświat, losowych gradientów i surowych domyślnych komponentów frameworka.
 - **Układ przestrzenny:** Responsywność, brak uciętych elementów/overflow, siatka 4/8/16px.
 - **Mikrointerakcje:** Pełne stany elementów klikalnych (hover, active, disabled) i sprężyste mikroanimacje.
+
+## 6. Projekt Unity (TacticalCQB)
+- **Ścieżka projektu:** `C:\Users\kubas\My project (1)` (zawsze używaj tej lokalizacji w każdej sesji).
+- **Brak ręcznego klikania:** Każda zmiana w skryptach/assetach powinna automatycznie odświeżać scenę/sprite'y w Unity (przez `[InitializeOnLoad]` / auto-refresh), bez konieczności ręcznego klikania w menu `TacticalCQB`.
+- **Jakość animacji i VFX:** Zakaz proceduralnego rysowania efektów (np. muzzle flash) pętlami na `Texture2D`. Zamiast tego używaj `image-generator` do tworzenia sprite'ów/sprite sheetów, `ParticleSystem` (iskry, dym, łuski) oraz `AnimationCurve` do płynnego odrzutu i ruchu.
