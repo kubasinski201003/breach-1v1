@@ -865,3 +865,28 @@
   - Dodano `WeaponAttachmentData.cs` (6 kategorii, po 3 akcesoria na kategorię dla AK-74 i M4, parametry broni, miejsce na Skiny i Opcje Lasera).
   - Dodano `WeaponAttachmentVisuals.cs` oraz podpięto do `Operator2DRig.cs` (warstwy akcesoriów + przechylenie broni przy leanie).
   - Dodano `WeaponGunsmithUI.cs` (osobne okno przed wejściem do gry, beżowo-białe tło, boczne modele `AK74_Side.png` i `M4_Side.png`, kafelki z wizualizacją wybranego akcesorium, wysuwany dolny panel z przyciemnieniem).
+
+---
+
+## Sesja (20.12.2026) - Poligon 2D (Worki, Cele Ruchome), Niszczenie Drewna i Płynny Lean Broni
+
+### 1. Zrealizowane zadania (`C:\Users\kubas\My project (1)`):
+- **Pełny poligon strzelecki 2D (90° top-down):**
+  - `Assets/Editor/Range2DArtGenerator.cs` — statyczne sprite'y w stylu cel-shaded (`#0D0D0F` kontur, 256 PPU, `FullRect`): `Sandbag_Barricade_2D.png`, `Range_Rail_2D.png` oraz `HP_Bar_White_2D.png`.
+  - `Assets/Scripts/TopDown2D/SandbagCover2D.cs` — 7 stanowisk z workami do ostrzału (kierunkowy wyrzut piasku/pyłu, wgniecenie tkaniny, zużycie wizualne; środkowy worek linii strzeleckiej jest zniszczalny).
+  - `Assets/Scripts/TopDown2D/RangeTarget2D.cs` — statyczne i poruszające się po stalowych szynach cele OPFOR (błysk, odrzut + squash/stretch, iskry, dyskretny pasek HP po trafieniu, oraz **animacja zabicia w której wróg całkowicie znika** z chmurą dymu/popiołu i opcjonalnym respawnem po `3.0 s`).
+  - `Sandbox2DSceneBuilder.cs`, `Projectile2D.cs`, `Wall2DSandboxTester.cs` — pełne otoczenie betonowe poligonu, cel ruchomy za drewnianą ścianą, 2 szybkie cele na dalekiej szynie, 3 cele statyczne, reset wszystkiego pod klawiszem `R` (usunięto ostrzeżenie CS0618 dla `FindObjectsSortMode`).
+- **Ulepszona animacja rozwalania drewnianej ściany:**
+  - `WallSegment2D.cs` — progresywne pęknięcia, kierunkowy shake + błysk, chmura trocin/dymu na prawdziwym cel-shaded sprite'cie `GunSmoke_2D.png` (`Assets/Resources/CombatVFX2D/GunSmoke_2D.png`) oraz camera shake przez `FollowCamera2D.AddScreenShake(...)`.
+  - `Wall2D.cs` — rozpad na 2 duże poszarpane kawałki desek (`woodBreachCapSprite`) + odłamki/drzazgi (`6` kula / `10` C4) z łukiem wysokości, odbiciem od podłogi i dynamicznym cieniem kontaktowym `FlightShadow`.
+- **Naprawa przeskoku broni przy zmianie ręki (Lean → 0):**
+  - `WeaponAttachmentVisuals.cs` — usunięto twardy przeskok przy `absLean == 0.25f`; wprowadzono płynny crossfade (`0.14–0.42`, `SmoothStep`) ze skróceniem perspektywicznym (`scale.y: 1.0 → 0.84 → 1.0`), subtelnym obrotem nadgarstka (`±2.8°`) oraz płynnym wsuwaniem magazynka (`0.18–0.62`).
+  - `Operator2DRig.cs` — zsynchronizowano `targetGrip` z wygładzonym `_currentLean` i użyto **smootherstep C2**.
+- **Odświeżenie i weryfikacja:**
+  - `AutoRefreshTacticalCQB.cs` podbity do `v10_SmoothLeanAndWoodShatter`.
+  - `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` skompilowane czysto (`0` błędów, `0` ostrzeżeń).
+  - Unity Editor (`SampleScene.unity`) odświeżony, sprite'y `Range2D` wygenerowane i scena zapisana (`20.12.2026 20:31:53`).
+
+### 2. Bieżący stan projektu:
+- Poligon, niszczenie drewna i płynny powrót broni z wychylenia działają w `C:\Users\kubas\My project (1)` (projekt Unity nie jest repozytorium git).
+- Uwaga: `image-generator` miał chwilowy limit quota (HTTP 429); w razie chęci podmiany sprite'ów `Sandbag_Barricade_2D.png` / `Wall_Wood_Debris_2D.png` po resecie, wystarczy podmienić pliki PNG 1:1 bez zmian w kodzie.
