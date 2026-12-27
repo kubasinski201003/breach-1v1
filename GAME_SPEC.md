@@ -57,6 +57,9 @@
 ---
 
 ## 4. Architektura Kamery: 80° Tilted Tactical CQB & Dynamic Look-Ahead Offset
+
+> [!WARNING]
+> **NIEAKTUALNE od 13.12.2026:** Gra przeszła na czysty rzut ortograficzny **`90°` Top-Down 2D** (Unity 6 URP 2D, `C:\Users\kubas\My project (1)`), kanon w `ART_STYLE_2D.md` i `AGENTS.md`. Punkty o kącie `80°`, wertykalności okien/drzwi i *Wall-Slicing* są historyczne. Nadal obowiązują: **Dynamic Look-Ahead Offset**, **Soft-Clamping** i **Lean Camera Shift**.
 * **Kąt kamery (80° Pitch Down — Tactical Sweet Spot):**
   * Zoptymalizowano kąt widoku do $80^\circ$ (kompromis pomiędzy perspektywą $70^\circ$, a płaskim $90^\circ$).
   * **Korzyści dla czytelności postaci:** Rzut skupia się na hełmie balistycznym FAST, ładownicach na piersi oraz lufie karabinu z laserem, eliminując zniekształcenia pionowych szwów nóg i bioder.

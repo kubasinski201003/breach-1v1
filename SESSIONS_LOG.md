@@ -890,3 +890,18 @@
 ### 2. Bieżący stan projektu:
 - Poligon, niszczenie drewna i płynny powrót broni z wychylenia działają w `C:\Users\kubas\My project (1)` (projekt Unity nie jest repozytorium git).
 - Uwaga: `image-generator` miał chwilowy limit quota (HTTP 429); w razie chęci podmiany sprite'ów `Sandbag_Barricade_2D.png` / `Wall_Wood_Debris_2D.png` po resecie, wystarczy podmienić pliki PNG 1:1 bez zmian w kodzie.
+
+
+---
+
+## Sesja (27.12.2026) - Tarcza Balistyczna 2D, Granat M67 (`v12`) i Konstytucja Projektu `AGENTS.md`
+
+### 1. Zrealizowane zadania:
+- **Tarcza balistyczna 2D (`C:\Users\kubas\My project (1)`):** `TacticalShield2D.cs` (`CarriedShieldHitbox2D` na `Kinematic Rigidbody2D`, `IBallisticShieldTarget`), `Shield2DSpriteImporter.cs`, sprite'y `Tactical_Shield_Body_2D.png` i `Tactical_Shield_Kickstand_2D.png` (`364 PPU`). Noszenie oburącz (`T`/`8`, `Btn_ShieldEquip`) ze sprężystym odrzutem ramion, stawianie na podpórkach (`F`/`G`, `Btn_ShieldDeploy`) i strzelanie znad krawędzi z `<= 1.25 u`.
+- **Granat M67:** `FragGrenade2D.cs` + sprite'y `Grenade_M67_2D.png`, `Grenade_PinRing_2D.png`, `Grenade_Spoon_2D.png`. *Tactical Sling Sweep*, odrzut zawleczki i łyżki, łuk `HeightArcCurve` nad niskimi osłonami, odbicia od ścian, eksplozja `Light2D` + odłamki + dym + wyłomy w drewnie (blokowane przez beton). `AutoRefreshTacticalCQB` → `v12_M67FragGrenadeChoreography`.
+- **Porządek środowiska:** Zostawiono tylko `skill-creator` + paczkę `coding-agent` (MCP `pamiec`, `context7`, skill `zapamietaj`); 5 pluginów do odinstalowania ręcznie w UI.
+- **Konstytucja projektu:** Utworzono `AGENTS.md` (w `1v1 arena` i `My project (1)`): protokół pamięci `pamiec`, wizja gry, żelazne reguły 2D, mapa systemów `v12`, roadmapa. Odchudzono `GEMINI.md` (bez duplikatów globalnych reguł i martwych skilli), oznaczono sekcję kamery `80°` w `GAME_SPEC.md` jako nieaktualną.
+- **Lekcja:** Nie edytować `~/.gemini/config/plugins/coding-agent/rules/AGENTS.md` — auto-update `coding-agent install --odswiez` nadpisuje go co 24h.
+
+### 2. Bieżący stan projektu:
+- Kolejny etap wg `AGENTS.md` §5: pętla meczu 1v1 (Operator Obrońcy, Bombsite, C4, HP Bar, hitboxy) lub FOV 2D + Tactical Blueprint.
