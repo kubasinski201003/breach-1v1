@@ -905,3 +905,18 @@
 
 ### 2. Bieżący stan projektu:
 - Kolejny etap wg `AGENTS.md` §5: pętla meczu 1v1 (Operator Obrońcy, Bombsite, C4, HP Bar, hitboxy) lub FOV 2D + Tactical Blueprint.
+
+
+---
+
+## Sesja (27.12.2026) — Strategia Dystrybucji (WebGL + Google Play) i Monetyzacji IAP
+
+### 1. Zrealizowane ustalenia:
+- **Strategia dystrybucji i monetyzacji (zapisana w `pamiec`, id 17):**
+  - **Google Play (Android):** 100% **bez reklam** (cel: Top Grossing, czysto kosmetyczne IAP, zero P2W). Zatwierdzono wdrożenie **Starter Pack** oraz **Rotacyjnego sklepu dziennego** (skiny broni, tarczy, operatorów).
+  - **Przeglądarka (WebGL):** Wersja z reklamami działająca jako darmowy lejek kierujący graczy do instalacji wersji **Google Play bez reklam** (oraz jako mocny hook marketingowy na TikTok / YouTube Shorts).
+- **Analiza trybu startowego v1:** Omówiono podejście hybrydowe: zwarty **Killhouse FFA (4–6 graczy + boty)** na start (rozwiązuje problem pustych lobby i przyspiesza wyjście do graczy) jako lejek wejścia, a następnie **1v1 / 2v2 Ranked (Bombsite C4 + FOV)** jako silnik długoterminowej retencji i monetyzacji.
+- **Konfiguracja Antigravity CLI:** Ustalono tryby auto-akceptacji w `agy` (`Shift+Tab`, `--mode=accept-edits`, `--mode=auto`, `--dangerously-skip-permissions`) oraz sprawdzono nowość *Antigravity Apps*.
+
+### 2. Następny krok:
+- Ustalić konkretny zakres v1 w Unity (wybór: Killhouse FFA z botami + WebGL jako pierwszy milestone, czy od razu pętla meczu 1v1 / FOV) i przygotować plan Fazy 2.
