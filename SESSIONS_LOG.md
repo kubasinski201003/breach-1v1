@@ -955,3 +955,22 @@
   - Wdrożono sprężystą krzywą `ImpactJoltCurve` (szybki impuls + lekkie przeregulowanie jak w `TacticalShield2D`), z subtelnym skrętem flinch (`±5.5°`) u przeciwnika i tłumioną wibracją u worków z piaskiem.
   - Przebudowano VFX trafienia na 2 warstwy w stylu `WallSegment2D` / `TacticalShield2D`: kierunkowe rozciągnięte odpryski (`ParticleSystemRenderMode.Stretch` + drag `limitVelocityOverLifetime` + zanikanie) oraz cel-shaded obłoczki pyłu na teksturze `CombatVFX2D/GunSmoke_2D` (również dla chmury znikania przeciwnika — zero surowych kwadratów).
 - **Weryfikacja:** Wszystkie zmodyfikowane pliki (`Weapon2DData.cs`, `Operator2DRig.cs`, `RangeTarget2D.cs`, `SandbagCover2D.cs`) kompilują się bez błędów i ostrzeżeń. W `Assembly-CSharp.csproj` obecne są 4 wcześniejsze, niezależne błędy `CS0103: C4Charge2D` (wymagają regeneracji `.csproj` w Unity).
+
+
+---
+
+## Sesja (28.12.2026) - Dokończenie Gunsmith UI, Fix Strzelania Przez Ściany, Nowy Granat M67 i Ładunek C4
+
+### 1. Zrealizowane zadania:
+- **Dokończenie okna Gunsmith (`WeaponGunsmithUI.cs`, `GunsmithUISpriteImporter.cs`, `AutoRefreshTacticalCQB.cs`):**
+  - Zrasteryzowano 38 przezroczystych PNG z `podglad.html` (AK-47, M4, celowniki, tłumiki, kompensatory, chwyty, lasery) + dorobiono spójne wektorowe ikony kolb, magazynków i muszki do `Assets/Resources/GunsmithUI/` (ładowane przez `Resources.Load<Sprite>`, gotowe pod Androida).
+  - Ukryto górny pasek broni `OnGUI` w `Operator2DRig.cs`, gdy okno Gunsmith jest otwarte (usunięcie kolizji UI).
+  - Podpięto przełącznik **LASER** (`WYŁĄCZONY / CZERWONY / ZIELONY`) oraz odświeżanie `WeaponAttachmentVisuals` przy wyborze dodatków.
+- **Naprawa strzelania przez ściany (`Projectile2D.cs`):**
+  - Zastąpiono krótki `backstep = 0.28f` pełnym `Raycast`em od bezpiecznego środka korpusu operatora (`_shooterRoot.position`) do wylotu lufy (`muzzlePos`), co całkowicie blokuje wall-clipping długich luf przy cienkich ścianach (`0.30 u`).
+- **Nowy design granatu M67 i chwyt operatora (`Grenade_M67_2D.png`, `FragGrenade2D.cs`, `Operator2DRig.cs`):**
+  - Wygenerowano większy, czytelny z góry sprite granatu M67 z grubą czarną obramówką `#0D0D0F` oraz powiększono jego skalę w locie (`1.38x`) i w dłoni (`1.28x`).
+  - Dodano płynnie przyspieszającą czerwoną animację migania (`2.4 Hz → 19 Hz`) im bliżej eksplozji oraz poprawiono osadzenie granatu w prawej dłoni operatora.
+- **Ładunek wybuchowy C4 (`C4Charge2D.cs`, `C4_Charge_2D.png`, `Operator2DController.cs`, `Operator2DRig.cs`):**
+  - Dodano rzut/przyklejanie C4 pod klawiszem `C` i przyciskiem HUD (`[C] Rzuć C4` / `[C] Detonuj C4`), czerwoną migającą diodę oraz zdalną detonację wybijającą pełny wyłom w ścianach drewnianych (blokowaną przez beton).
+- **Weryfikacja:** `dotnet build` dla `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` — **0 błędów, 0 ostrzeżeń**.
