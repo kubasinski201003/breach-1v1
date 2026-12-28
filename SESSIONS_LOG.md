@@ -941,3 +941,17 @@
 ### 2. Bieżący stan projektu:
 - Tarcza 2H (równy chwyt, blokada lean, broń na plecach, ciężkie wbijanie w ziemię) oraz pełny system amunicji i przeładowania działają w `C:\Users\kubas\My project (1)`.
 - Następny krok wg `AGENTS.md` §5: pętla meczu 1v1 (Operator Obrońcy, Bombsite, C4, Diegetic HP Bar, hitboxy) lub FOV 2D (`~120°`) + Tactical Blueprint.
+
+
+---
+
+## Sesja (28.12.2026) - Przeładowanie z Lean L/R (Wydłużone) & VFX Trafień (Przeciwnik i Worki z Piaskiem)
+
+### 1. Zrealizowane zadania (`C:\Users\kubas\My project (1)`):
+- **Animacja przeładowania z lustrzanym Lean L/R i wydłużeniem czasu (`Operator2DRig.cs`, `Weapon2DData.cs`):**
+  - Powiązano stronę wymiany magazynka bezpośrednio z wychyleniem (`activeLean > 0.05f` → Lean R wymienia magazynek z **lewej** strony `sideSign = +1`; `activeLean < -0.05f` → Lean L wymienia z **prawej** strony `sideSign = -1`), włącznie z kierunkiem wyrzutu pustego magazynka w `SpawnDroppedEmptyMagVFX()`.
+  - Wydłużono czasy Tactical / Empty Reload dla wszystkich 7 broni (~40%, m.in. `M4: 2.55 s / 3.20 s`, `AK-74: 2.65 s / 3.35 s`, `Uzi: 2.20 s / 2.75 s`, `M1911: 1.95 s / 2.45 s`, `Benelli M4: 2.85 s / 3.50 s`, `M249: 3.80 s / 4.45 s`, `M107: 3.25 s / 3.95 s`) z zabezpieczeniem `GetEffectiveTacticalReloadDuration` / `GetEffectiveEmptyReloadDuration` dla już zserializowanych scen.
+- **Animacja i VFX trafienia w przeciwnika i worki z piaskiem w stylu ścian/tarczy (`RangeTarget2D.cs`, `SandbagCover2D.cs`):**
+  - Wdrożono sprężystą krzywą `ImpactJoltCurve` (szybki impuls + lekkie przeregulowanie jak w `TacticalShield2D`), z subtelnym skrętem flinch (`±5.5°`) u przeciwnika i tłumioną wibracją u worków z piaskiem.
+  - Przebudowano VFX trafienia na 2 warstwy w stylu `WallSegment2D` / `TacticalShield2D`: kierunkowe rozciągnięte odpryski (`ParticleSystemRenderMode.Stretch` + drag `limitVelocityOverLifetime` + zanikanie) oraz cel-shaded obłoczki pyłu na teksturze `CombatVFX2D/GunSmoke_2D` (również dla chmury znikania przeciwnika — zero surowych kwadratów).
+- **Weryfikacja:** Wszystkie zmodyfikowane pliki (`Weapon2DData.cs`, `Operator2DRig.cs`, `RangeTarget2D.cs`, `SandbagCover2D.cs`) kompilują się bez błędów i ostrzeżeń. W `Assembly-CSharp.csproj` obecne są 4 wcześniejsze, niezależne błędy `CS0103: C4Charge2D` (wymagają regeneracji `.csproj` w Unity).
