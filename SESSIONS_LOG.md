@@ -920,3 +920,24 @@
 
 ### 2. Następny krok:
 - Ustalić konkretny zakres v1 w Unity (wybór: Killhouse FFA z botami + WebGL jako pierwszy milestone, czy od razu pętla meczu 1v1 / FOV) i przygotować plan Fazy 2.
+
+
+---
+
+## Sesja (27.12.2026 – 28.12.2026) - Poprawki Tarczy 2H (Blokada Lean, Broń na Plecach, Wbijanie 0.72 s) & System Amunicji z 4-Fazowym Przeładowaniem
+
+### 1. Zrealizowane zadania (`C:\Users\kubas\My project (1)`):
+- **Ulepszenia Dwuręcznej Tarczy Balistycznej 2D (`Operator2DRig.cs`, `Operator2DController.cs`, `TacticalShield2D.cs`, `WeaponAttachmentVisuals.cs`):**
+  - Zablokowano `Lean L/R` (`Q`/`E` i HUD) podczas trzymania, wyjmowania i wbijania tarczy (z płynnym prostowaniem korpusu do `0` i blokadą *shoulder swap*).
+  - Usunięto bug z prześwitującą bronią z przodu przy tarczy: broń przechodzi płynnie na plecy za kamizelkę (`shieldBackWeaponAngleDeg = 106°`, `shieldBackWeaponOffset = (-0.31, 0.03)`, płaski profil boczny `useCantedOnBack = true`), a tarcza trzymana jest równo oburącz w osi `Y = 0` (`±0.245 u`).
+  - Przebudowano animację stawiania tarczy (`F`) na ciężkie, 4-fazowe **wbijanie w ziemię (`0.72 s`)**: zamach i uniesienie (`1.09×`) → gwałtowne wbicie z pochyleniem tułowia i kompresją skali (`0.925×`), podwójny wyrzut pyłu, mocniejszy camera shake, włączenie kolidera w momencie uderzenia, rozłożenie podpórek oraz puszczenie uchwytów i powrót broni z pleców dopiero po zaklinowaniu (`t >= 0.74`, spowolnienie ruchu `0.22×`).
+- **System Amunicji (`30 / 120` dla AK-74 i M4) i 4-Fazowa Animacja Przeładowania (`Weapon2DData.cs`, `Operator2DRig.cs`, `Operator2DController.cs`, `MobileInputManager.cs`, `Wall2DSandboxTester.cs`):**
+  - Wdrożono pulę pocisków per-broń (Opcja A: `AK-74` i `M4` po `30 / 120`; `Uzi 32/128`, `Benelli M4 7/28`, `M1911 8/40`, `M249 100/200`, `M107 5/20`) z bezpiecznym fallbackiem dla istniejących scen.
+  - Zaimplementowano 4-fazową animację przeładowania (**Tactical Reload** szybszy ~`1.8–1.9 s` vs **Empty Reload** ~`2.3–2.4 s`): przechył broni (`~26°`) z cantingiem, wypięcie magazynka (`hideInsertedMag: true`) i widoczny magazynek w dłoni (`_reloadMagRenderer`), odrzut pustego magazynka na posadzkę przy Empty Reload (`SpawnDetachedPart`), wbicie świeżego z mikro-wstrząsem broni oraz wyraźne przeładowanie zamka na pustym magazynku. Obsługuje lustrzany chwyt `Lean L` i bezpiecznie przerywa przy zmianie broni / tarczy / granacie.
+  - Podpięto klawisz **`R`** i mobilny przycisk **`Btn_Reload`**, auto-reload po opróżnieniu magazynka oraz panel **`AmmoHudPanel`** (`30 / 120` + pasek postępu w prawym górnym rogu).
+  - Przeniesiono reset poligonu w `Wall2DSandboxTester.cs` z `R` na **`F5` / `Backspace`** (z uzupełnianiem amunicji) i usunięto 4 ostrzeżenia `CS0618`.
+- **Weryfikacja:** `Assembly-CSharp.csproj` oraz `Assembly-CSharp-Editor.csproj` skompilowane czysto (**0 błędów, 0 ostrzeżeń**).
+
+### 2. Bieżący stan projektu:
+- Tarcza 2H (równy chwyt, blokada lean, broń na plecach, ciężkie wbijanie w ziemię) oraz pełny system amunicji i przeładowania działają w `C:\Users\kubas\My project (1)`.
+- Następny krok wg `AGENTS.md` §5: pętla meczu 1v1 (Operator Obrońcy, Bombsite, C4, Diegetic HP Bar, hitboxy) lub FOV 2D (`~120°`) + Tactical Blueprint.
