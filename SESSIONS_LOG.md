@@ -974,3 +974,27 @@
 - **Ładunek wybuchowy C4 (`C4Charge2D.cs`, `C4_Charge_2D.png`, `Operator2DController.cs`, `Operator2DRig.cs`):**
   - Dodano rzut/przyklejanie C4 pod klawiszem `C` i przyciskiem HUD (`[C] Rzuć C4` / `[C] Detonuj C4`), czerwoną migającą diodę oraz zdalną detonację wybijającą pełny wyłom w ścianach drewnianych (blokowaną przez beton).
 - **Weryfikacja:** `dotnet build` dla `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` — **0 błędów, 0 ostrzeżeń**.
+
+
+---
+
+## Sesja (29.12.2026) - Mapa FFA Grand Building 2D (20 Graczy), Przesuwalne Meble, Rozbijalne Szkło/Talerze, Animacje C4 i Fixy
+
+### 1. Zrealizowane zadania (`C:\Users\kubas\My project (1)`):
+- **Pełna mapa FFA — jeden duży budynek `Grand Villa / Hotel-Restauracja` (`FFABuilding2DSceneBuilder.cs`, `Assets/Scenes/FFA_GrandBuilding_2D.unity`):**
+  - Zbudowano osobną scenę FFA (`54 × 40 u`, bez nadpisywania poligonu `SampleScene.unity`) podzieloną na 7 połączonych stref bez ślepych zaułków (Wielka Jadalnia, Kuchnia, Bar & VIP Lounge, Centralne Atrium/Lobby, Salon Wypoczynkowy, Biblioteka/Gabinety, Magazyn) z **20 punktami spawnu** (`FFASpawnPoints_20`), zoptymalizowanym betonem nośnym oraz 8 zniszczalnymi drewnianymi ścianami działowymi `Wall2D`.
+  - Wygenerowano i wycięto (flood-fill z brzegów) 13 nowych sprite'ów Nano Banana w `Assets/Sprites/MapProps2D/` (4 bezszwowe podłogi: parkiet dębowy, kafelki ceramiczne, dywan, beton; 5 mebli: stół jadalniany, stolik bistro, krzesło/fotel, kanapa, biurko/lada; 4 rekwizyty: zielona butelka, butelka wina, talerz ceramiczny, odłamek szkła) + auto-importer `Map2DPropSpriteImporter.cs`.
+- **Strefy podłóg, przesuwalne meble i rozbijalne rekwizyty stołowe (`FloorZone2D.cs`, `MovableFurniture2D.cs`, `BreakableProp2D.cs`):**
+  - `FloorZone2D`: kafelkowane strefy podłogowe (`SpriteDrawMode.Tiled`) z bezpiecznym odroczeniem `OnValidate` przez `EditorApplication.delayCall` (zero ostrzeżeń `SendMessage`).
+  - `MovableFurniture2D`: meble przesuwalne ciałem (`Dynamic Rigidbody2D`, tłumienie liniowe/kątowe, stały cień kontaktowy `+X/-Y`, rozróżnienie `blocksBullets` dla niskich stołów/krzeseł vs wysokich lad/regałów).
+  - `BreakableProp2D`: butelki i talerze przypięte do stołów (przesuwają się razem ze stołem), działające jako `Trigger` (nie blokują ruchu ani `Lean`/`Weapon Wall Tuck`). Pociski przelatujące nad stołem rozbijają je na trwałe odłamki + kierunkowy burst cząsteczek i lecą dalej (`Projectile2D.cs`). Granat M67, C4 oraz reset `F5` (`Wall2DSandboxTester.cs`) zostały w pełni zintegrowane z meblami i szkłem.
+- **Krytyczne poprawki i ulepszenia rozgrywki:**
+  - **Fix czarnego ekranu po strzale:** dodano `Global Light 2D` (`intensity = 1.0`) w `FFABuilding2DSceneBuilder.cs` oraz stały bezpiecznik `EnsureGlobalLight2DExists()` w `TacticalMuzzleVFX2D.cs`.
+  - **Przywrócenie śladów po kulach na betonie w FFA:** podpięto `WallSegment2D` (`Concrete`) na długich ścianach betonowych i filarach + dostosowano `WallSegment2D.cs` dla `Tiled`/`Sliced` (bez ucinania maską jednego kafelka, do 32 śladów na długiej ścianie).
+  - **Przyspieszenie animacji przeładowania (`Operator2DRig.cs`):** skrócono czasy Tactical/Empty Reload o ~42–45% (m.in. M4 `1.35 s / 1.70 s`, AK-74 `1.45 s / 1.80 s`, Uzi `1.18 s`, M1911 `1.05 s`).
+  - **Pełna animacja C4 (`Operator2DRig.cs`, `Operator2DController.cs`):** wyciąganie C4 (`C` → broń idzie po łuku na plecy), trzymanie bloku C4 w ręku z pulsującą czerwoną diodą LED i czerwoną linią rzutu (`0.75–3.20 u`), zamach i rzut z dłoni (`LPM` / `C`), anulowanie (`PPM`) oraz zdalna detonacja (`C` gdy podłożone).
+- **Weryfikacja:** `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` zbudowane czysto (**0 błędów, 0 ostrzeżeń**), `AutoRefreshTacticalCQB.cs` podbity do `v15`.
+
+### 2. Bieżący stan projektu:
+- Mapa `FFA_GrandBuilding_2D.unity` z 20 punktami spawnu, przesuwalnymi meblami, rozbijalnymi butelkami/talerzami, śladami po kulach, szybszym przeładowaniem i pełną animacją C4 jest gotowa do testów w Unity Play Mode.
+- Następny krok: Przetestować scenę `FFA_GrandBuilding_2D.unity` w Unity Play Mode (oświetlenie, ślady na betonie, fizyka mebli, animacja C4 i przeładowania), a następnie zdecydować o kolejnym kroku (boty AI na 20 spawnach FFA / pętle rund / FOV 2D + Tactical Blueprint).
