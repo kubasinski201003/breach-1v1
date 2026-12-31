@@ -998,3 +998,50 @@
 ### 2. Bieżący stan projektu:
 - Mapa `FFA_GrandBuilding_2D.unity` z 20 punktami spawnu, przesuwalnymi meblami, rozbijalnymi butelkami/talerzami, śladami po kulach, szybszym przeładowaniem i pełną animacją C4 jest gotowa do testów w Unity Play Mode.
 - Następny krok: Przetestować scenę `FFA_GrandBuilding_2D.unity` w Unity Play Mode (oświetlenie, ślady na betonie, fizyka mebli, animacja C4 i przeładowania), a następnie zdecydować o kolejnym kroku (boty AI na 20 spawnach FFA / pętle rund / FOV 2D + Tactical Blueprint).
+
+
+---
+
+## Sesja (30.12.2026 – 31.12.2026) - Analiza i Plan Wymiany Broni + Import Arsenału z `rainbow6site/do 1v1`
+
+### 1. Zrealizowane zadania (Research & Architektura — bez zmian w kodzie Unity):
+- **Zlokalizowano pakiet ikon broni i granatów:** `C:\Users\kubas\Downloads\rainbow6site\do 1v1\` (`lista.json`, `podglad.html`, `png/bron/`, `png/granaty/` — 30 profili bocznych broni PNG z metadanymi `dlugosc_mm_ok`, 5 granatów, 3 tarcze, 18 dodatków).
+- **Zbadano istniejący pipeline w `C:\Users\kubas\My project (1)`:** `Weapon2DData.cs`, `Weapon2DArtGenerator.cs`, `CantedWeaponSpriteImporter.cs`, `WeaponAttachmentVisuals.cs`, `Operator2DRig.cs`, `Operator2DController.cs`, `TacticalMuzzleVFX2D.cs`, `FragGrenade2D.cs`, `AutoRefreshTacticalCQB.cs`.
+- **Opracowano 6-krokowy plan wdrożenia (przerwany na `\q` przed edycją plików):**
+  1. Usunięcie starych 5 proceduralnych broni (`Uzi`, `Benelli M4`, `M1911`, `M249`, `M107`) z zachowaniem `AK-74`, `M4`, `C4`, `Frag M67` i `Tarczy`.
+  2. Wygenerowanie zasobów dla 28 nowych broni z `do 1v1` (ikony w `Assets/Resources/ArsenalIcons/`, profile canted body + wycięty magazynek `Canted_Body_2D`/`Canted_Mag_2D` + spójne sprite'y Top-Down 90° w `Assets/Sprites/Weapons2D/Arsenal2D/`, bez zależności od Python Pillow — użyć .NET `System.Drawing` lub Unity `Texture2D` w `Arsenal2DSpriteImporter.cs`) oraz 4 nowych granatów (`granat-dymny`, `granat-blyskowy`, `molotow`, `granat-zapalajacy`).
+  3. Rozszerzenie `Weapon2DData.cs` o pełny katalog 30 broni z parametrami balistycznymi, geometrią rąk i czasami przeładowania.
+  4. Podpięcie cantingu (`Lean L/R`) i 4-fazowego przeładowania (Tactical/Empty Reload + wypinanie/wyrzut magazynka) dla wszystkich 30 broni w `WeaponAttachmentVisuals.cs` i `Operator2DRig.cs`.
+  5. Podpięcie balistyki wszystkich 30 broni (w tym wybuchowego `RPG-7`) w `Operator2DController.cs` i `TacticalMuzzleVFX2D.cs` oraz mechanik 4 nowych granatów (dymny, błyskowy, mołotow, zapalający) w `FragGrenade2D.cs` / `Operator2DRig.cs`.
+  6. Nowy kompaktowy pasek wyboru broni z kategoriami i ikonami PNG z `do 1v1` + selektor 5 granatów + podbicie `AutoRefreshTacticalCQB.cs` (`v16`) i weryfikacja `dotnet build`.
+
+### 2. Następny krok:
+- Wznowić wdrożenie od Kroku 1: wygenerować/zaimportować sprite'y 28 broni i 4 granatów z `C:\Users\kubas\Downloads\rainbow6site\do 1v1\png\` (przez PowerShell/.NET `System.Drawing` lub narzędzie C# w Unity Editorze, bo Python nie ma `PIL`), usunąć stare 5 broni (`Uzi`, `Benelli M4`, `M1911`, `M249`, `M107`), a następnie zrealizować Kroki 2–6 i zweryfikować `dotnet build`.
+
+
+---
+
+## Sesja (30.12.2026) - Redesign Mapy CQB (Start) & 11 Bogatych Tekstur Rekwizytów i Kosmetyki
+
+### 1. Zrealizowane zadania (`C:\Users\kubas\My project (1)`):
+- **Research i plan nowej, ciasnej mapy CQB (w toku):**
+  - Zweryfikowano zasady projektowania map CQB 2D pod ograniczone pole widzenia FOV (*Door Kickers 2*, *Intravenous*, *Rainbow Six Siege House Rework 1F / Oregon 1F*): nieregularny obrys zewnętrzny zamiast kwadratu, 14 mniejszych pomieszczeń (`5–10 u`) zamiast 7 otwartych hal, łamane korytarze (L/Z), offsetowane wejścia bez długich „fatal funnels” i strategiczne zniszczalne ściany drewniane.
+- **Wygenerowano, wycięto i wdrożono 11 bogatych sprite'ów Nano Banana (90° Top-Down, `Assets/Sprites/MapProps2D/`):**
+  - **Ulepszone tekstury zastawy stołowej (`Props/`):**
+    - `Prop_Plate_2D.png` — porcelanowy talerz z ciemnogranatowym/złotym ornamentem na rancie, nakrapianym szkliwem, złożoną lnianą serwetką oraz sztućcami.
+    - `Prop_BottleGreen_2D.png` — żłobiona zielona butelka z wielowarstwowymi refleksami szkła, karbowanym kapslem z tłoczeniem i rąbkiem papierowej etykiety.
+    - `Prop_BottleWine_2D.png` — mahoniowo-bursztynowa butelka z korkiem, karmazynową folią ze złotym rantem i etykietą vintage.
+  - **Nowe rekwizyty i elementy kosmetyczne (`Props/` i `Furniture/`):**
+    - `Prop_CoffeeCup_2D.png` (filiżanka z kawą, pianką i łyżeczką na spodku),
+    - `Prop_LaptopDocs_2D.png` (otwarty laptop z klawiaturą, dokumentami, czerwoną teczką i myszką),
+    - `Prop_PottedPlant_2D.png` (monstera/fikus w terakotowej donicy z unerwieniem liści),
+    - `Prop_WoodenCrate_2D.png` (skrzynia drewniana z okuciami, nitami i szablonami wojskowymi),
+    - `Prop_MetalBarrel_2D.png` (przetarta stalowa beczka z korkami i śladami rdzy),
+    - `Prop_Bookshelf_2D.png` (regał biblioteczny z książkami, dokumentami i mosiężnymi lampkami),
+    - `Prop_RugOrnate_2D.png` (tkany dywan perski z wzorem geometrycznym i frędzlami),
+    - `Prop_KitchenStove_2D.png` (kuchenka restauracyjna ze stali nierdzewnej z 4 palnikami, patelnią, garnkiem i deską do krojenia).
+- **Zaktualizowano `Map2DPropSpriteImporter.cs`:** dodano wszystkie 8 nowych ścieżek assetów do automatycznego importu (`256 PPU`, `RGBA32`, `Uncompressed`, `FullRect`).
+
+### 2. Następne kroki (do dokończenia w kolejnej sesji — wątek `7e380f4e`):
+- Przebudować `FFABuilding2DSceneBuilder.cs` na nieregularny, ciasny kompleks 14 pomieszczeń CQB (zoptymalizowany pod ograniczone FOV) z pełnym wykorzystaniem wszystkich 11 nowych/ulepszonych sprite'ów.
+- Podbić `SessionKey` w `AutoRefreshTacticalCQB.cs` (`v16`) i zweryfikować kompilację `Assembly-CSharp.csproj` oraz `Assembly-CSharp-Editor.csproj`.
