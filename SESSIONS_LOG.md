@@ -1045,3 +1045,51 @@
 ### 2. Następne kroki (do dokończenia w kolejnej sesji — wątek `7e380f4e`):
 - Przebudować `FFABuilding2DSceneBuilder.cs` na nieregularny, ciasny kompleks 14 pomieszczeń CQB (zoptymalizowany pod ograniczone FOV) z pełnym wykorzystaniem wszystkich 11 nowych/ulepszonych sprite'ów.
 - Podbić `SessionKey` w `AutoRefreshTacticalCQB.cs` (`v16`) i zweryfikować kompilację `Assembly-CSharp.csproj` oraz `Assembly-CSharp-Editor.csproj`.
+
+
+---
+
+## Sesja (01.01.2027) - Przebudowa Okna Modyfikacji Broni (Gunsmith — Clean Tactical Blueprint UI)
+
+### 1. Zrealizowane zadania (`C:\Users\kubas\My project (1)`):
+- **Uporządkowanie modelu danych, cen, skinów i zapisu (`WeaponAttachmentData.cs`):**
+  - Usunięto przestarzałe kategorie `Magazine` i `Stock`, pozostawiając 4 aktywne sloty Sidegrade (`Optic`, `Muzzle`, `Grip`, `Accessory`).
+  - Dodano `coinCost` (wymagane przez `TacticalProgressionManager.cs`), czytelne opisy `shortSummary`, podgląd zmian `ComputeCombinedStatsWithOverride(...)` oraz 4 malowania broni (`Standardowy`, `Oliwka Spec-Ops`, `Karbon CQB`, `Tytan Mistrza`) powiązane z progami Mistrzostwa (0/3/4/5).
+  - Wdrożono trwały zapis i odczyt konfiguracji broni (`PlayerPrefs` w `WeaponAttachmentCatalog.SaveLoadout`).
+- **Nowe, czyste okno Gunsmith (`WeaponGunsmithUI.cs`):**
+  - Pełna spójność wizualna z `TacticalLobbyUI.cs` (ciemna paleta Tactical Blueprint `#10141B` / `#19202B` / `#202835`, siatka z linią skanu, sprężyste mikroanimacje `TacticalButtonMotion`, obsługa klawisza `ESC`).
+  - Górny pasek z zakładkami `AK-74` / `M4 CQB` (gwiazdka `★` przy aktywnej broni presetu), licznikiem Monet z podskokiem po zakupie i przyciskiem powrotu.
+  - Centralna scena z oddychającym podglądem broni, tintem skina, podglądem wiązki lasera (czerwony / zielony od Mistrzostwa Próg 2) i przyciskami `LASER` / `MALOWANIE`.
+  - 4 karty slotów (`01 // OPTYKA`, `02 // AKCESORIA`, `03 // LUFA`, `04 // CHWYT`) na kontrastowych podkładkach pod ikony PNG.
+  - Panel `PARAMETRY ZESTAWU` z 3 paskami postępu (`Celność`, `Kontrola odrzutu`, `Maskowanie lufy`) i żywą kolorową deltą `(+% / -%)` po najechaniu myszą na dodatek.
+  - Wysuwany dolny drawer obsługujący 2 tryby: wybór/kupowanie dodatków za Monety (`TacticalProgressionManager.TryBuyAttachment`) oraz wybór malowań z Mistrzostwa.
+  - Dodano brakujące API wymagane przez Lobby: `SetHudButtonVisible(bool)`, `OnWindowClosed`, `OpenForWeapon(string)`.
+- **Integracja z Lobby (`TacticalLobbyUI.cs`):**
+  - `OpenGunsmithFromLobby()` otwiera Gunsmith bezpośrednio na aktywnej broni z presetu (`OpenForWeapon`).
+- **Weryfikacja `dotnet build`:**
+  - `0` błędów i `0` ostrzeżeń w plikach Gunsmitha, Lobby i Progresji.
+  - Wykryto 2 wcześniejsze, niezwiązane błędy w `Projectile2D.cs` (brak `FragGrenade2D.TriggerExternalExplosion`) oraz `Operator2DController.cs` (niezainicjalizowana zmienna `spreadDir`).
+
+### 2. Następne kroki:
+- Naprawić 2 wcześniejsze błędy kompilacji w `Projectile2D.cs` i `Operator2DController.cs`, aby uruchomić Play Mode w Unity i przetestować nowe okno Gunsmith.
+
+
+---
+
+## Sesja (01.01.2027) - Retencja & Meta-Progresja, Ekran Startowy (Lobby), 4-Slotowy Gunsmith i Tabela FFA
+
+### 1. Zrealizowane zadania:
+- **Projekt meta-progresji i retencji (zapisane w pamięci `pamiec`):**
+  - Usunięto kategorie `Magazine` i `Stock` z Gunsmitha — zostawiono 4 czyste sloty **Sidegrade** wzorem *R6S* (*Optyka, Lufa, Chwyt, Akcesorium*) + slot kosmetyczny.
+  - Zatwierdzono 5 lekkich filarów contentu i powrotu: **Monety Taktyczne** (za grę, zero P2W), **Tor Taktyczny Killhouse Time Trial** (Coming Soon), **3 własne Presety Loadoutu + Gadżety za Monety**, **Mistrzostwo Broni (5 progów)** oraz **2-poziomowa Tabela wyników FFA**.
+- **Wdrożenie w Unity (`C:\Users\kubas\My project (1)`):**
+  - `TacticalProgressionManager.cs`: Monety Taktyczne (trwały zapis JSON w `PlayerPrefs`), odblokowywanie broni/gadżetów/dodatków, 3 presety Loadoutu, 5 progów Mistrzostwa per broń, wypłaty Monet za miejsce w FFA.
+  - `WeaponAttachmentData.cs`, `WeaponAttachmentVisuals.cs`, `WeaponGunsmithUI.cs`: usunięto `Magazine` i `Stock`, dodano opisy i parametry Sidegrade (+ / -) oraz odblokowywanie dodatków za Monety w Gunsmithcie.
+  - `RangeTarget2D.cs`, `Operator2DController.cs`: zliczanie killi i *lean killi* do Mistrzostwa/Tabeli FFA, automatyczne zakładanie broni z aktywnego presetu oraz `GlobalInputBlocked` dla Lobby/końca meczu.
+  - `TacticalLobbyUI.cs`: animowany Ekran Startowy w stylu *Tactical Blueprint* (linia skanowania, oddychający showcase broni, płynne przejścia zakładek, sprężyste animacje `TacticalButtonMotion`), lista sekcji/zakładek w prawym rogu (`START`, `LOADOUTY`, `MISTRZOSTWO`, `SKLEP`, `USTAWIENIA`), licznik Monet oraz przycisk **`▶ PLAY`** w lewym dolnym rogu z wysuwaną kartą wszystkich zaplanowanych trybów (aktywne `KILLHOUSE FFA` i `POLIGON / SANDBOX` + `COMING SOON`: `1v1 BOMBSITE`, `KILLHOUSE TIME TRIAL`, `1v1 RANKED`, `2v2 DUO BREACH`).
+  - `FFAScoreboardUI.cs`: górna kompaktowa pigułka (`#pozycja | kille/15 | lider | zegar`), pełna tabela pod `TAB` / tapnięcie oraz ekran końcowy z wypłatą Monet.
+  - `AutoRefreshTacticalCQB.cs` (`v17_Lobby_Progression_FFAScoreboard`): automatyczne dodawanie `FFA_GrandBuilding_2D.unity` i `SampleScene.unity` do `EditorBuildSettings`.
+- **Weryfikacja:** `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` zbudowane czysto (**0 błędów, 0 ostrzeżeń**).
+
+### 2. Następne kroki:
+- Przetestować w Unity Play Mode nowy Ekran Startowy (Lobby, animacje, zakładki, wysuwane tryby PLAY), 4-slotowy Gunsmith z Monetami, 3 Presety, Mistrzostwo Broni oraz Tabelę FFA (`TAB` / górna pigułka).
