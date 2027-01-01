@@ -1093,3 +1093,27 @@
 
 ### 2. Następne kroki:
 - Przetestować w Unity Play Mode nowy Ekran Startowy (Lobby, animacje, zakładki, wysuwane tryby PLAY), 4-slotowy Gunsmith z Monetami, 3 Presety, Mistrzostwo Broni oraz Tabelę FFA (`TAB` / górna pigułka).
+
+
+---
+
+## Sesja (01.01.2027) - Uproszczenie Gunsmith UI, Destrukcja Mebli Wybuchem, Animacja Rozbijania Butelek/Talerzy oraz Dokończenie 2 Przerwanych Sesji (Mapa CQB 14 Pomieszczeń + Arsenał 30 Broni i 5 Granatów)
+
+### 1. Zrealizowane zadania (`C:\Users\kubas\My project (1)`):
+- **Uproszczenie okna Gunsmith (`WeaponGunsmithUI.cs`, `WeaponAttachmentVisuals.cs`):**
+  - Usunięto z UI kategorie `-kolba` i `-magazynek` oraz dolny pasek statystyk (`Rozrzut | Odrzut | Magazynek | Wyciszenie`); pozostałe 4 kategorie (`-celownik`, `-akcesoria`, `-lufa`, `-grip`) wyrównano symetrycznie wokół podglądu broni.
+  - Usunięto nieaktualne odwołania do `AttachmentCategory.Magazine`/`Stock` w `WeaponAttachmentVisuals.cs`.
+- **Destrukcja mebli od wybuchu i animacja rozbijania zastawy (`MovableFurniture2D.cs`, `BreakableProp2D.cs`, `FragGrenade2D.cs`, `C4Charge2D.cs`):**
+  - Dodano `ApplyExplosionDamage(...)` i `DestroyByExplosion(...)` dla niskich mebli (stoły, krzesła, fotele, kanapy, biurka): przy wybuchu granatu M67 / C4 / RPG-7 mebel rozbija zastawę na blacie, wyłącza kolizje/fizykę, odgrywa pop pęknięcia i wyrzuca `7–11` fizycznie animowanych desek/drzazg z łukiem lotu, odbiciem i dynamicznym cieniem (`FurnitureDebrisFlight2D`). Reset `F5` (`Restore()`) odbudowuje meble i sprząta odłamki.
+  - W `BreakableProp2D.cs` dodano pełną animację rozbicia butelek i talerzy: błysk pęknięcia + squash/stretch (`PlayShatterPopRoutine`), lot odłamków po łuku z odbiciem i cieniem (`FlyingPropShard2D`), rozciągnięty burst odprysków oraz rozprysk kropli płynu dla butelek.
+- **Dokończenie przerwanej sesji 1 — Nieregularna Mapa CQB 14 Pomieszczeń (`FFABuilding2DSceneBuilder.cs`):**
+  - Przebudowano `FFA_GrandBuilding_2D.unity` na szczelny, schodkowo-wykuszowy kompleks **14 mniejszych pomieszczeń** pod ograniczone FOV (offsetowane wejścia, łamane korytarze, brak długich linii strzału), z **9 zniszczalnymi ścianami drewnianymi** `Wall2D`, **20 punktami spawnu** i rozmieszczeniem wszystkich **11 nowych/ulepszonych rekwizytów** z `Assets/Sprites/MapProps2D/`.
+- **Dokończenie przerwanej sesji 2 — Pełny Arsenał 30 Broni i 5 Granatów z `do 1v1`:**
+  - Wygenerowano i zaimportowano zasoby 30 broni i 5 granatów (`Assets/Resources/ArsenalIcons/`, `Assets/Resources/Arsenal2D/`, nowy auto-importer `Arsenal2DSpriteImporter.cs`).
+  - Usunięto 5 starych broni proceduralnych z `Weapon2DArtGenerator.cs` (zachowano `AK-74` i `M4`), wdrożono pełny data-driven katalog 30 broni w 7 kategoriach (`Weapon2DData.cs`), canting/przeładowanie wszystkich 30 broni (`WeaponAttachmentVisuals.cs`), data-driven balistykę i wybuchową rakietę `RPG-7` (`Operator2DController.cs`, `Projectile2D.cs`).
+  - Wdrożono 4 nowe granaty w `FragGrenade2D.cs` (`Dymny`, `Błyskowy` z białym flashem ekranu, `Mołotow`, `Zapalający` ze strefą ognia) oraz kompaktowy 2-wierszowy pasek wyboru broni i 5 granatów z ikonami PNG w `Operator2DRig.cs`.
+  - Podbito `AutoRefreshTacticalCQB.cs` do `v18_CQB14Rooms_30Weapons_5Grenades`.
+- **Weryfikacja:** `Assembly-CSharp.csproj` i `Assembly-CSharp-Editor.csproj` zbudowane czysto (**0 błędów, 0 ostrzeżeń**).
+
+### 2. Następny krok:
+- Przetestować w Unity Play Mode scenę `FFA_GrandBuilding_2D.unity` (14 pomieszczeń, niszczenie stołów i foteli wybuchem, animacje rozbijania butelek/talerzy, nowy pasek 30 broni w 7 kategoriach, `RPG-7` oraz 4 nowe granaty: Dymny, Błyskowy, Mołotow, Zapalający).
